@@ -1,11 +1,11 @@
-# Relatório de verificação: v0.1.0
+# Relatório de verificação: v0.2.0
 
 Data: 2026-12-04. Medido nesta máquina (Linux, PHP 8.5.4, Node 24, Google Chrome local, Docker).
 
 ## 1. Automatizado
 | Verificação | Resultado | Comando |
 |---|---|---|
-| PHPUnit (BR Code e CRC, dinheiro, transições de status, auth, recuperação de senha, fluxo de cobrança, isolamento entre usuários, webhook HMAC, idempotência, diferença e aceite, demo token, link público e recibo) | **46 testes, 178 asserções, todos passam** | `php artisan test` |
+| PHPUnit (conta, senha, apagar conta, CSV, PDF, duplicar, páginas de erro, cabeçalhos, BR Code e CRC, dinheiro, transições de status, auth, recuperação de senha, fluxo de cobrança, isolamento entre usuários, webhook HMAC, idempotência, diferença e aceite, demo token, link público e recibo) | **56 testes, 240 asserções, todos passam** | `php artisan test` |
 | Estilo (Pint) | 0 violações | `vendor/bin/pint --test` |
 | Análise estática (Larastan nível 5) | 0 erros | `vendor/bin/phpstan analyse` |
 | Tokens WCAG AA, CSS sincronizado, textos (sem emoji, sem diálogo nativo, sem menção a IA) | OK | `npm run check` |
@@ -28,4 +28,4 @@ Imagem de 227 MB, executada com `--memory=192m --memory-swap=192m --cpus=0.25 --
 Em `docs/img/` (geradas pelo e2e): landing, login, cadastro, recuperação, cobranças, nova cobrança, ficha, conferência, recebidos, configurações, modal de confirmação, recibo e versões mobile.
 
 ## Limites conhecidos
-Ver [revisao.md](revisao.md): chave Pix fictícia, sem PSP real, sem PDF no servidor, Lighthouse só nas páginas públicas.
+Ver [revisao.md](revisao.md): chave Pix fictícia, sem PSP real, Lighthouse só nas páginas públicas.

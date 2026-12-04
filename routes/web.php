@@ -31,18 +31,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/cobrancas/{charge}', [ChargeController::class, 'show'])->name('charges.show');
     Route::delete('/cobrancas/{charge}', [ChargeController::class, 'destroy'])->name('charges.destroy');
     Route::post('/cobrancas/{charge}/simular', [ChargeController::class, 'simulate'])->name('charges.simulate');
+    Route::post('/cobrancas/{charge}/duplicar', [ChargeController::class, 'duplicate'])->name('charges.duplicate');
 
     Route::get('/conferencia', [ReconciliationController::class, 'index'])->name('reconciliation.index');
     Route::post('/conferencia/{event}/aceitar', [ReconciliationController::class, 'accept'])->name('reconciliation.accept');
     Route::get('/recebidos', [ReconciliationController::class, 'received'])->name('received');
+    Route::get('/recebidos.csv', [ReconciliationController::class, 'exportCsv'])->name('received.csv');
 
     Route::get('/configuracoes', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/configuracoes', [SettingsController::class, 'update'])->name('settings.update');
+    Route::put('/configuracoes/conta', [SettingsController::class, 'updateAccount'])->name('settings.account');
+    Route::put('/configuracoes/senha', [SettingsController::class, 'updatePassword'])->name('settings.password')->middleware('throttle:6,1');
+    Route::delete('/configuracoes/conta', [SettingsController::class, 'destroy'])->name('settings.destroy')->middleware('throttle:6,1');
     Route::post('/configuracoes/webhook', [SettingsController::class, 'rotateWebhook'])->name('settings.webhook');
 });
 
 Route::get('/p/{token}', [PublicChargeController::class, 'show'])->name('public.ficha');
 Route::get('/p/{token}/recibo', [PublicChargeController::class, 'receipt'])->name('public.recibo');
+Route::get('/p/{token}/recibo.pdf', [PublicChargeController::class, 'pdf'])->name('public.recibo.pdf');
 
 Route::post('/webhooks/pix/{token}', [WebhookController::class, 'pix'])->name('webhooks.pix')->middleware('throttle:120,1');
 Route::post('/demo/pago', DemoPaymentController::class)->name('demo.pago')->middleware('throttle:60,1');

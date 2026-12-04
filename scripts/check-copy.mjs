@@ -17,7 +17,7 @@ const walk = (p) => {
 };
 const bad = [];
 for (const file of dirs.flatMap((d) => walk(path.join(root, d)))) {
-  if (!/\.(php|md|txt|js|css)$/.test(file)) continue;
+  if (!/\.(php|md|txt|js|css)$/.test(file) || file.includes(`${path.sep}vendor${path.sep}`)) continue;
   const text = fs.readFileSync(file, 'utf8');
   for (const [rx, label] of forbidden) {
     if (rx.test(text)) bad.push(`${path.relative(root, file)}: ${label}`);

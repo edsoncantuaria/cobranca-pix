@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -28,6 +31,46 @@ class SettingsController extends Controller
         $request->user()->update($data);
 
         return back()->with('toast', 'Dados do recebedor salvos. Valem para as próximas fichas.');
+    }
+
+    public function updateAccount(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+        ], [], ['name' => 'nome']);
+        $user->update(['name' => trim($data['name']), 'email' => strtolower(trim($data['email']))]);
+
+        return back()->with('toast', 'Dados da conta salvos.');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers(), 'different:current_password'],
+        ], [
+            'current_password.current_password' => 'A senha atual não confere.',
+            'password.different' => 'A nova senha precisa ser diferente da atual.',
+        ]);
+        $request->user()->forceFill(['password' => $request->input('password'), 'remember_token' => Str::random(60)])->save();
+        Auth::logoutOtherDevices($request->input('password'));
+
+        return back()->with('toast', 'Senha alterada. Os outros aparelhos foram desconectados.');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->validate(['current_password' => ['required', 'current_password']], ['current_password.current_password' => 'A senha não confere.']);
+        $user = $request->user();
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        $user->delete();
+
+        return redirect()->route('landing')->with('toast', 'Conta apagada. Seus dados foram removidos.');
     }
 
     public function rotateWebhook(Request $request): RedirectResponse

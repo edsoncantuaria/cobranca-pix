@@ -8,8 +8,10 @@
     <div class="flex flex-wrap gap-2">
         <button type="button" x-data="copyCode(@js(route('public.ficha', $charge->public_token)))" @click="copy()" class="btn btn-outline">@include('partials.icon', ['name' => 'link', 'class' => 'size-4']) <span x-text="done ? 'Link copiado' : 'Copiar link para o pagador'">Copiar link para o pagador</span></button>
         <a href="https://wa.me/?text={{ rawurlencode(($now === 'paga' ? 'Recibo' : 'Cobrança').' '.$charge->code().' de '.auth()->user()->merchant_name.': '.route($now === 'paga' ? 'public.recibo' : 'public.ficha', $charge->public_token)) }}" target="_blank" rel="noopener" class="btn btn-outline">@include('partials.icon', ['name' => 'share', 'class' => 'size-4']) Compartilhar por WhatsApp</a>
+        <form method="POST" action="{{ route('charges.duplicate', $charge) }}">@csrf<button class="btn btn-outline">@include('partials.icon', ['name' => 'copy', 'class' => 'size-4']) Duplicar</button></form>
         @if ($now === 'paga')
-            <a href="{{ route('public.recibo', $charge->public_token) }}" class="btn btn-primary" target="_blank" rel="noopener">@include('partials.icon', ['name' => 'print', 'class' => 'size-4']) Abrir recibo</a>
+            <a href="{{ route('public.recibo.pdf', $charge->public_token) }}" class="btn btn-primary">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Baixar recibo (PDF)</a>
+            <a href="{{ route('public.recibo', $charge->public_token) }}" class="btn btn-outline" target="_blank" rel="noopener">Abrir recibo</a>
         @endif
     </div>
 </div>

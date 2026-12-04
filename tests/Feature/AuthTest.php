@@ -34,7 +34,7 @@ class AuthTest extends TestCase
     {
         $this->post('/criar-conta', [
             'merchant_name' => 'Marina Design', 'name' => 'Marina Costa', 'email' => 'Marina@Exemplo.com',
-            'password' => 'senha1234', 'password_confirmation' => 'senha1234',
+            'password' => 'senha1234', 'password_confirmation' => 'senha1234', 'ack' => '1',
         ])->assertRedirect('/cobrancas/nova');
 
         $user = User::where('email', 'marina@exemplo.com')->firstOrFail();
@@ -42,6 +42,14 @@ class AuthTest extends TestCase
         $this->assertNotEmpty($user->webhook_token);
         $this->assertNotEmpty($user->webhook_secret);
         $this->assertSame('Marina Design', $user->merchant_name);
+    }
+
+    public function test_register_requires_the_demo_acknowledgement(): void
+    {
+        $this->post('/criar-conta', [
+            'merchant_name' => 'X', 'name' => 'X', 'email' => 'x@y.com', 'password' => 'senha1234', 'password_confirmation' => 'senha1234',
+        ])->assertSessionHasErrors('ack');
+        $this->assertSame(0, User::count());
     }
 
     public function test_register_rejects_weak_password_and_duplicate_email(): void

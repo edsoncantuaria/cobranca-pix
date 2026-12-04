@@ -45,6 +45,10 @@
     @yield('content')
 </main>
 
+@if (request()->routeIs('charges.index'))
+    <a href="{{ route('charges.create') }}" class="btn btn-primary fixed bottom-20 right-4 z-30 h-12 px-5 text-base lg:hidden">@include('partials.icon', ['name' => 'plus', 'class' => 'size-5']) Nova cobrança</a>
+@endif
+
 <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card lg:hidden" aria-label="Menu principal">
     @foreach ($nav as [$route, $label, $icon, $pattern])
         <a href="{{ route($route) }}" @if (request()->is($pattern)) aria-current="page" @endif

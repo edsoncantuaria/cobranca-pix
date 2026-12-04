@@ -120,6 +120,21 @@ class ChargeController extends Controller
             : 'Pagamento simulado (demo). Nenhum dinheiro real.');
     }
 
+    /** Nova ficha com os mesmos dados (valor, descrição, pagador), vencendo em 7 dias. */
+    public function duplicate(Request $request, Charge $charge, ChargeService $service): RedirectResponse
+    {
+        $this->authorizeOwner($request, $charge);
+        $copy = $service->create($request->user(), [
+            'amount_cents' => $charge->amount_cents,
+            'description' => $charge->description,
+            'payer_name' => $charge->payer_name,
+            'payer_contact' => $charge->payer_contact,
+            'due_on' => Carbon::today()->addDays(7)->toDateString(),
+        ]);
+
+        return redirect()->route('charges.show', $copy)->with('toast', "Ficha {$copy->code()} criada a partir de {$charge->code()}, vencendo em 7 dias.");
+    }
+
     private function authorizeOwner(Request $request, Charge $charge): void
     {
         abort_unless($charge->user_id === $request->user()->id, 404);

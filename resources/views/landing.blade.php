@@ -75,5 +75,6 @@
     <p>Quita · versão {{ config('quita.version') }}. Projeto de portfólio, código aberto.</p>
     <nav class="flex gap-5" aria-label="Rodapé"><a href="{{ route('login') }}" class="underline underline-offset-4">Entrar</a><a href="{{ route('register') }}" class="underline underline-offset-4">Criar conta</a></nav>
 </footer>
+@include('partials.toast')
 </body>
 </html>

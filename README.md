@@ -14,7 +14,8 @@
 - **Estados**: `aberta`, `paga`, `expirada`. Transições testadas: aberta para paga ou expirada, expirada ainda aceita pagamento tardio, paga é final e idempotente.
 - **Aviso de pagamento** por webhook assinado (HMAC-SHA256 com carimbo de tempo) ou `POST /demo/pago` com token de demonstração. Reenviar o mesmo `event_id` não duplica nada.
 - **Conferência**: cada aviso é comparado com a cobrança. Resultados: casou, valor diferente (fica pendente até você aceitar, com modal de confirmação), cobrança já paga, sem cobrança correspondente.
-- **Recibo** HTML do pagamento (imprimir ou salvar em PDF pelo navegador), com aviso de demonstração.
+- **Recibo** em HTML e em PDF (gerado no servidor), com aviso de demonstração. **Recebidos** por período com exportação CSV. **Duplicar** cobrança.
+- **Conta**: alterar dados e senha, apagar a conta (com senha). Cabeçalhos de segurança; atrás de proxy, defina `TRUSTED_PROXIES`.
 - Listagem com totais, filtros (todas, abertas, pagas, vencidas) e busca; mobile com barra inferior.
 - Login, cadastro e recuperação de senha **reais** (e-mail com link de uso único). Nenhuma credencial aparece na interface.
 - Toda confirmação (apagar cobrança, aceitar diferença, renovar segredo do webhook) usa um **modal do sistema** acessível; nunca o diálogo nativo do navegador, e um teste e2e garante isso.
@@ -62,7 +63,7 @@ curl -X POST http://127.0.0.1:8000/demo/pago \
 ## Verificações
 
 ```bash
-php artisan test                 # 46 testes
+php artisan test                 # 56 testes
 vendor/bin/pint --test
 vendor/bin/phpstan analyse       # Larastan nível 5
 npm run check                    # tokens WCAG AA, CSS sincronizado, textos

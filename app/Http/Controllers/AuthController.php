@@ -59,7 +59,8 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
-        ]);
+            'ack' => ['accepted'],
+        ], ['ack.accepted' => 'Confirme que entendeu que é uma demonstração.']);
 
         $user = User::create([
             'name' => trim($data['name']),

@@ -39,6 +39,12 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha', { exact: true }).fill('senha12345');
     await page.getByLabel('Repita a senha').fill('senha12345');
+    await expect(page.getByText('✓ mínimo 8 caracteres')).toBeVisible();
+    await page.getByRole('button', { name: 'Criar conta' }).click();
+    await expect(page).toHaveURL(/\/criar-conta$/); // sem o aviso de demonstração não avança
+    await page.getByLabel('Senha', { exact: true }).fill('senha12345');
+    await page.getByLabel('Repita a senha').fill('senha12345');
+    await page.getByLabel(/Entendo que é uma demonstração/).check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
     await expect(page).toHaveURL(/\/cobrancas\/nova$/);
 
@@ -106,9 +112,44 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await expect(page).toHaveURL(/\/cobrancas$/);
     await expect(page.getByText(/apagada/)).toBeVisible();
 
-    // Sair
-    await page.getByRole('button', { name: 'Sair' }).click();
+    // Recibo em PDF e CSV
+    await page.goto('/recebidos');
+    const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /PDF de QT-0001/ }).click()]);
+    expect(pdf.suggestedFilename()).toBe('recibo-QT-0001.pdf');
+    const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Exportar CSV' }).click()]);
+    expect(csv.suggestedFilename()).toMatch(/^quita-recebidos-mes-\d{8}\.csv$/);
+
+    // Duplicar
+    await page.goto('/cobrancas');
+    await page.getByRole('link', { name: /Abrir ficha QT-0001/ }).click();
+    await page.getByRole('button', { name: 'Duplicar' }).click();
+    await expect(page.getByRole('heading', { name: /Cobrança QT-0003/ })).toBeVisible();
+
+    // Configurações: conta, senha errada, apagar conta com modal
+    await page.goto('/configuracoes');
+    await page.getByLabel('Nome do recebedor').fill('Marina Studio');
+    await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+    await expect(page.getByText(/Dados do recebedor salvos/)).toBeVisible();
+    await page.getByLabel('Senha atual').fill('errada123');
+    await page.getByLabel('Nova senha', { exact: true }).fill('outrasenha9');
+    await page.getByLabel('Repetir nova senha').fill('outrasenha9');
+    await page.getByRole('button', { name: 'Alterar senha' }).click();
+    await expect(page.getByText('A senha atual não confere.')).toBeVisible();
+
+    await page.getByLabel('Digite sua senha para confirmar').fill('senha12345');
+    await page.locator('#conteudo').getByRole('button', { name: 'Apagar minha conta' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('Apagar sua conta para sempre?');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.getByRole('alertdialog')).toBeHidden();
+    await page.locator('#conteudo').getByRole('button', { name: 'Apagar minha conta' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Apagar minha conta' }).click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText(/Conta apagada/)).toBeVisible();
+    await page.goto('/entrar');
+    await page.getByLabel('E-mail').fill(email);
+    await page.getByLabel('Senha').fill('senha12345');
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page.getByText('E-mail ou senha incorretos.')).toBeVisible();
 });
 
 test('webhook assinado e endpoint demo via HTTP', async ({ page, request }) => {
@@ -125,14 +166,14 @@ test('webhook assinado e endpoint demo via HTTP', async ({ page, request }) => {
 test('acessibilidade (axe) e capturas das telas, desktop', async ({ page }) => {
     guardNativeDialogs(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    const pages: [string, string][] = [['/', 'landing'], ['/entrar', 'login'], ['/criar-conta', 'registro'], ['/recuperar-acesso', 'recuperar']];
+    const pages: [string, string][] = [['/', 'landing'], ['/entrar', 'login'], ['/criar-conta', 'registro'], ['/recuperar-acesso', 'recuperar'], ['/redefinir-senha/token-de-exemplo?email=a@b.com', 'redefinir'], ['/pagina-que-nao-existe', 'erro-404']];
     for (const [url, name] of pages) {
         await page.goto(url);
         await axe(page, name);
         await page.screenshot({ path: `${shots}/${name}.png`, fullPage: name === 'landing' });
     }
     await login(page);
-    const internal: [string, string][] = [['/cobrancas', 'cobrancas'], ['/cobrancas/nova', 'nova-cobranca'], ['/conferencia', 'conferencia'], ['/recebidos', 'recebidos'], ['/configuracoes', 'configuracoes']];
+    const internal: [string, string][] = [['/cobrancas', 'cobrancas'], ['/cobrancas/nova', 'nova-cobranca'], ['/conferencia', 'conferencia'], ['/recebidos', 'recebidos'], ['/recebidos?periodo=tudo', 'recebidos-tudo'], ['/configuracoes', 'configuracoes']];
     for (const [url, name] of internal) {
         await page.goto(url);
         await axe(page, name);

@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Charge;
 use App\Models\PaymentEvent;
+use App\Models\User;
 use App\Services\Reconciler;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReconciliationController extends Controller
 {
@@ -40,8 +43,59 @@ class ReconciliationController extends Controller
 
     public function received(Request $request): View
     {
-        $paid = $request->user()->charges()->where('status', Charge::PAID)->orderByDesc('paid_at')->paginate(20);
+        [$period, $query] = $this->paidQuery($request);
+        $total = (int) (clone $query)->sum('paid_amount_cents');
+        $count = (clone $query)->count();
+        $charges = (clone $query)->limit(500)->get();
 
-        return view('reconciliation.received', ['charges' => $paid]);
+        return view('reconciliation.received', [
+            'period' => $period,
+            'groups' => $charges->groupBy(fn (Charge $c) => $c->paid_at?->toDateString()),
+            'total' => $total,
+            'count' => $count,
+            'average' => $count > 0 ? intdiv($total, $count) : 0,
+            'truncated' => $count > $charges->count(),
+        ]);
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        [$period, $query] = $this->paidQuery($request);
+        $name = 'quita-recebidos-'.$period.'-'.now()->format('Ymd').'.csv';
+
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Código', 'Pagador', 'Descrição', 'Valor esperado', 'Valor recebido', 'Pago em', 'Origem', 'txid'], ';');
+            $query->each(function (Charge $c) use ($out) {
+                fputcsv($out, array_map($this->csvSafe(...), [
+                    $c->code(), $c->payer_name, $c->description,
+                    number_format($c->amount_cents / 100, 2, ',', ''),
+                    number_format(((int) $c->paid_amount_cents) / 100, 2, ',', ''),
+                    $c->paid_at?->format('d/m/Y H:i') ?? '', $c->paid_via === 'webhook' ? 'aviso do banco' : 'simulação', $c->txid,
+                ]), ';');
+            });
+            fclose($out);
+        }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Neutraliza fórmulas de planilha (=, +, -, @) vindas de texto digitado pelo usuário. */
+    private function csvSafe(string $value): string
+    {
+        return $value !== '' && str_contains('=+-@', $value[0]) ? "'".$value : $value;
+    }
+
+    /** @return array{string, HasMany<Charge, User>} */
+    private function paidQuery(Request $request): array
+    {
+        $period = in_array($request->query('periodo'), ['passado', 'tudo'], true) ? (string) $request->query('periodo') : 'mes';
+        $query = $request->user()->charges()->where('status', Charge::PAID)->orderByDesc('paid_at');
+        if ($period === 'mes') {
+            $query->where('paid_at', '>=', Carbon::now()->startOfMonth());
+        } elseif ($period === 'passado') {
+            $query->whereBetween('paid_at', [Carbon::now()->subMonthNoOverflow()->startOfMonth(), Carbon::now()->startOfMonth()]);
+        }
+
+        return [$period, $query];
     }
 }

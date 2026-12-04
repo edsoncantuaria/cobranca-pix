@@ -23,7 +23,8 @@
         <p class="border-t border-dashed border-input px-6 py-4 text-xs text-muted-foreground">Recibo de demonstração. Nenhum dinheiro real foi movimentado e este documento não tem valor fiscal.</p>
     </article>
     <div class="no-print mt-4 flex gap-2">
-        <button type="button" onclick="window.print()" class="btn btn-primary flex-1">@include('partials.icon', ['name' => 'print', 'class' => 'size-4']) Imprimir ou salvar em PDF</button>
+        <a href="{{ route('public.recibo.pdf', $charge->public_token) }}" class="btn btn-primary flex-1">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Baixar PDF</a>
+        <button type="button" onclick="window.print()" class="btn btn-outline">@include('partials.icon', ['name' => 'print', 'class' => 'size-4']) Imprimir</button>
         <a href="{{ route('public.ficha', $charge->public_token) }}" class="btn btn-outline">Voltar</a>
     </div>
 </main>
