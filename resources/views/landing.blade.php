@@ -63,6 +63,40 @@
         </div>
     </section>
 
+    <section class="mx-auto max-w-6xl px-5 pb-24" aria-labelledby="antes-t">
+        <h2 id="antes-t" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Cobrar no grito ou entregar uma ficha.</h2>
+        <div class="mt-10 grid items-stretch gap-6 lg:grid-cols-2">
+            <div class="rounded-md border border-dashed border-input bg-muted p-6">
+                <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">O jeito de sempre</p>
+                <ol class="mt-5 space-y-3 text-[15px]" aria-label="Conversa de cobrança no mensageiro">
+                    <li class="max-w-[85%] rounded-md rounded-bl-none bg-card p-3 shadow-[0_1px_0_var(--q-border)]">Oi, tudo bem? Sobre o serviço da semana passada...</li>
+                    <li class="max-w-[85%] rounded-md rounded-bl-none bg-card p-3 shadow-[0_1px_0_var(--q-border)]">Minha chave é a do CPF, deixa eu te mandar de novo</li>
+                    <li class="ml-auto max-w-[85%] rounded-md rounded-br-none bg-amber p-3 text-amber-foreground">Paguei ontem, vê aí</li>
+                    <li class="ml-auto max-w-[85%] rounded-md rounded-br-none bg-amber p-3 text-amber-foreground">[print do comprovante cortado]</li>
+                </ol>
+                <ul class="mt-6 space-y-2 text-muted-foreground">
+                    <li>Chave digitada de novo a cada cobrança.</li>
+                    <li>Comprovante em imagem, conferido no olho.</li>
+                    <li>Quem pagou e quem deve vive na memória.</li>
+                </ul>
+            </div>
+            <div class="ficha flex flex-col">
+                <div class="ficha-band ficha-band-paid"><span>Com o Quita</span><span>QT-0042</span></div>
+                <div class="flex-1 p-6">
+                    <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Uma ficha por cobrança</p>
+                    <ul class="mt-5 space-y-3 text-[15px]">
+                        <li class="flex gap-3"><span class="font-mono font-bold text-success" aria-hidden="true">01</span>QR e copia-e-cola prontos, com o valor certo e o nome de quem recebe.</li>
+                        <li class="flex gap-3"><span class="font-mono font-bold text-success" aria-hidden="true">02</span>Um link para o cliente pagar sem pedir chave.</li>
+                        <li class="flex gap-3"><span class="font-mono font-bold text-success" aria-hidden="true">03</span>O aviso de pagamento é conferido contra a cobrança: casou, valor diferente ou sem cobrança.</li>
+                        <li class="flex gap-3"><span class="font-mono font-bold text-success" aria-hidden="true">04</span>Pagou, vira recibo em PDF com o carimbo.</li>
+                    </ul>
+                </div>
+                <div class="picote"></div>
+                <div class="flex items-center justify-between p-5"><p class="text-sm text-muted-foreground">Cada cobrança tem estado e histórico.</p><div class="stamp size-24 text-[11px]" role="img" aria-label="Quitado">Quitado</div></div>
+            </div>
+        </div>
+    </section>
+
     <section class="bg-amber text-amber-foreground" aria-labelledby="demo-t">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10">
             <h2 id="demo-t" class="max-w-xl text-2xl font-bold leading-tight tracking-tight sm:text-3xl">Demonstração: nenhum dinheiro real, nenhum banco ou PSP oficial por trás.</h2>
@@ -72,7 +106,7 @@
 </main>
 
 <footer class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-10 text-sm text-muted-foreground">
-    <p>Quita · versão {{ config('quita.version') }}. Projeto de portfólio, código aberto.</p>
+    <p>Quita · versão {{ config('quita.version') }}. Projeto de portfólio.</p>
     <nav class="flex gap-5" aria-label="Rodapé"><a href="{{ route('login') }}" class="underline underline-offset-4">Entrar</a><a href="{{ route('register') }}" class="underline underline-offset-4">Criar conta</a></nav>
 </footer>
 @include('partials.toast')
