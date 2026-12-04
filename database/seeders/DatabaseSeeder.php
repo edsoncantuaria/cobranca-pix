@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
             ['Carla Mendes', 'Revisão de contrato', 15000, -6],
             ['Padaria Central', 'Manutenção de cardápio digital', 22000, -2],
             ['Studio Nove', 'Landing page', 56500, 21],
+            ['Diego Freitas', 'Manutenção mensal do site', 18000, 7],
+            ['Helena Prado', 'Ajustes no catálogo', 18000, 10],
         ];
 
         $made = [];

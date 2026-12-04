@@ -4,6 +4,7 @@
 @php use App\Support\Money; $diff = $received - $expected; @endphp
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div><p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ now()->translatedFormat('d \d\e F \d\e Y') }}</p><h1 class="text-3xl font-bold tracking-tight">Conferência</h1></div>
+    <a href="{{ route('statement.form') }}" class="btn btn-outline">@include('partials.icon', ['name' => 'upload', 'class' => 'size-4']) Importar extrato</a>
 </div>
 <div class="mt-4">@include('partials.demo-notice')</div>
 

@@ -219,3 +219,80 @@ test('mobile: telas principais sem estouro horizontal e com axe', async ({ brows
     await page.screenshot({ path: `${shots}/mobile-ficha.png`, fullPage: true });
     await ctx.close();
 });
+
+test('importar extrato OFX e CSV, aplicar com modal e ver cobrança paga', async ({ page }) => {
+    guardNativeDialogs(page);
+    const shots2 = 'docs/screenshots';
+    fs.mkdirSync(shots2, { recursive: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await login(page);
+    await page.goto('/conferencia');
+    await page.getByRole('link', { name: 'Importar extrato' }).click();
+    await expect(page.getByRole('heading', { name: 'Importar extrato' })).toBeVisible();
+    await axe(page, 'importar-extrato');
+    await page.screenshot({ path: `${shots2}/importar-extrato.png`, fullPage: true });
+
+    // arquivo inválido
+    await page.locator('input[type="file"]').setInputFiles({ name: 'lixo.ofx', mimeType: 'application/octet-stream', buffer: Buffer.from('isso nao e um extrato') });
+    await page.getByRole('button', { name: 'Ler extrato' }).click();
+    await expect(page.getByText(/Não foi possível|Arquivo OFX|Formato/i).first()).toBeVisible();
+    await page.screenshot({ path: `${shots2}/importar-extrato-erro.png`, fullPage: true });
+
+    // OFX
+    await page.locator('input[type="file"]').setInputFiles('database/fixtures/extratos/exemplo.ofx');
+    await page.getByRole('button', { name: 'Ler extrato' }).click();
+    await expect(page).toHaveURL(/\/conciliacao\/extrato\/previa$/);
+    await expect(page.getByText('Prévia do extrato')).toBeVisible();
+    await expect(page.getByText('Forte').first()).toBeVisible();
+    await expect(page.getByText('Ambíguo').first()).toBeVisible();
+    await axe(page, 'previa-extrato');
+    await page.screenshot({ path: `${shots2}/previa-extrato-ofx.png`, fullPage: true });
+
+    // seleciona candidato ambíguo (Diego ou Helena) para poder aplicar a linha
+    const ambSelect = page.locator('select[name="choice[2]"]');
+    if (await ambSelect.isVisible()) {
+        const options = await ambSelect.locator('option').all();
+        if (options.length > 1) await ambSelect.selectOption({ index: 1 });
+        await page.locator('#line-2').check();
+    }
+
+    await page.getByRole('button', { name: 'Aplicar selecionadas' }).click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('não pode ser desfeito em lote');
+    await page.screenshot({ path: `${shots2}/modal-aplicar-extrato.png` });
+    await dialog.getByRole('button', { name: 'Aplicar selecionadas' }).click();
+    await expect(page).toHaveURL(/\/conferencia$/);
+    await expect(page.getByText(/Importação concluída/)).toBeVisible();
+
+    // cobrança paga
+    await page.goto('/cobrancas?filtro=pagas');
+    await expect(page.getByText('Marina Costa').first()).toBeVisible();
+    await page.screenshot({ path: `${shots2}/cobrancas-apos-importacao.png`, fullPage: true });
+
+    // CSV (mesmo fluxo; após o OFX, lançamentos já aplicados aparecem como cobrança já paga/sem cobrança aberta)
+    await page.goto('/conciliacao/extrato');
+    await page.locator('input[type="file"]').setInputFiles('database/fixtures/extratos/exemplo.csv');
+    await page.getByRole('button', { name: 'Ler extrato' }).click();
+    await expect(page).toHaveURL(/\/conciliacao\/extrato\/previa$/);
+    await expect(page.getByText('Prévia do extrato')).toBeVisible();
+    await expect(page.getByText('Sem cobrança').first()).toBeVisible();
+    await page.screenshot({ path: `${shots2}/previa-extrato-csv.png`, fullPage: true });
+
+    // responsivo
+    for (const [w, h, name] of [[768, 1024, 'tablet-previa'], [360, 740, 'mobile-previa']] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto('/conciliacao/extrato');
+        await axe(page, `importar-${name}`);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow, `${name} overflow`).toBeLessThanOrEqual(1);
+        await page.screenshot({ path: `${shots2}/importar-${name}.png`, fullPage: true });
+        await page.locator('input[type="file"]').setInputFiles('database/fixtures/extratos/exemplo.csv');
+        await page.getByRole('button', { name: 'Ler extrato' }).click();
+        await expect(page).toHaveURL(/\/conciliacao\/extrato\/previa$/);
+        const overflow2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow2, `${name} previa overflow`).toBeLessThanOrEqual(1);
+        await page.screenshot({ path: `${shots2}/${name}.png`, fullPage: true });
+    }
+});

@@ -1,0 +1,159 @@
+@extends('layouts.app')
+@section('title', 'Prévia do extrato')
+@section('content')
+@php use App\Support\Money; @endphp
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Conciliação</p>
+        <h1 class="text-3xl font-bold tracking-tight">Prévia do extrato</h1>
+        <p class="mt-1 text-sm text-muted-foreground">{{ $filename }}</p>
+    </div>
+    <a href="{{ route('statement.form') }}" class="btn btn-outline">Enviar outro arquivo</a>
+</div>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-md border border-border bg-card px-5 py-4">
+        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Créditos lidos</p>
+        <p class="money mt-1 text-3xl">{{ $summary['credits'] }}</p>
+    </div>
+    <div class="rounded-md border border-border bg-card px-5 py-4">
+        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Débitos ignorados</p>
+        <p class="money mt-1 text-3xl">{{ $summary['debits_ignored'] }}</p>
+    </div>
+    <div class="rounded-md border border-border bg-card px-5 py-4">
+        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Prontos para conferir</p>
+        <p class="money mt-1 text-3xl">{{ $summary['matchable'] }}</p>
+    </div>
+    <div class="rounded-md border border-border bg-card px-5 py-4">
+        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Pedem atenção</p>
+        <p class="money mt-1 text-3xl">{{ $summary['ambiguous'] + $summary['none'] }}</p>
+    </div>
+</div>
+
+<form method="POST" action="{{ route('statement.apply') }}" class="mt-6"
+      x-data="{
+        count: 0,
+        total() {
+            this.count = Array.from($root.querySelectorAll('input[name=\'lines[]\']:checked')).length;
+            return this.count;
+        },
+        async confirmApply() {
+            const n = this.total();
+            if (n === 0) {
+                window.dispatchEvent(new CustomEvent('quita-confirm', { detail: { title: 'Nenhum lançamento selecionado', text: 'Marque ao menos um lançamento para aplicar.', confirmLabel: 'Entendi', cancelLabel: 'Fechar', resolve: () => {} } }));
+                return;
+            }
+            const ok = await window.quitaConfirm({
+                title: 'Aplicar lançamentos selecionados?',
+                text: n + (n === 1 ? ' cobrança será marcada como paga.' : ' cobranças serão marcadas como pagas.') + ' Isso não pode ser desfeito em lote.',
+                confirmLabel: 'Aplicar selecionadas',
+                tone: 'primary',
+            });
+            if (ok) $root.submit();
+        }
+      }" x-init="total()">
+    @csrf
+    <section aria-labelledby="previa" class="overflow-hidden rounded-md border border-border bg-card">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-input px-5 py-4">
+            <div>
+                <h2 id="previa" class="text-xl font-bold">Lançamentos do extrato</h2>
+                <p class="mt-1 text-sm text-muted-foreground">Forte e Provável já vêm marcados. Ambíguo precisa da sua escolha. Nada é aplicado sem confirmação.</p>
+            </div>
+            <p class="font-mono text-xs text-muted-foreground"><span x-text="count">{{ $summary['matchable'] }}</span> selecionada(s)</p>
+        </div>
+
+        @if (count($lines) === 0)
+            <div class="p-10 text-center">
+                <p class="text-lg font-semibold">Nenhum crédito para conciliar.</p>
+                <p class="mt-1 text-muted-foreground">O arquivo foi lido, mas não há créditos que possam ser casados com cobranças abertas.</p>
+            </div>
+        @else
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="border-b border-border bg-background text-xs uppercase tracking-wider text-muted-foreground">
+                        <tr>
+                            <th class="px-4 py-3">Aplicar</th>
+                            <th class="px-4 py-3">Data</th>
+                            <th class="px-4 py-3">Valor</th>
+                            <th class="px-4 py-3">Texto do extrato</th>
+                            <th class="px-4 py-3">Confiança</th>
+                            <th class="px-4 py-3">Cobrança sugerida</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border">
+                        @foreach ($lines as $line)
+                            @php
+                                $confidence = $line['confidence'];
+                                $badge = match ($confidence) {
+                                    'forte' => 'bg-success-soft text-success',
+                                    'provavel' => 'bg-success-soft text-success',
+                                    'ambiguo' => 'bg-amber text-amber-foreground',
+                                    'ja_importado' => 'bg-muted text-muted-foreground',
+                                    default => 'bg-muted text-muted-foreground',
+                                };
+                                $label = match ($confidence) {
+                                    'forte' => 'Forte',
+                                    'provavel' => 'Provável',
+                                    'ambiguo' => 'Ambíguo',
+                                    'ja_importado' => 'Já importado',
+                                    default => 'Sem cobrança',
+                                };
+                                $canApply = in_array($confidence, ['forte', 'provavel', 'ambiguo'], true);
+                                $rowId = 'line-'.$line['index'];
+                            @endphp
+                            <tr class="align-top">
+                                <td class="px-4 py-3">
+                                    @if ($canApply)
+                                        <input id="{{ $rowId }}" type="checkbox" name="lines[]" value="{{ $line['index'] }}" @checked($line['preselected']) @change="total()" class="mt-1 size-4 rounded border-input">
+                                        <label for="{{ $rowId }}" class="sr-only">Aplicar lançamento de {{ Money::format($line['amount_cents']) }} em {{ \Carbon\Carbon::parse($line['date'])->format('d/m/Y') }}</label>
+                                    @else
+                                        <span class="text-muted-foreground">—</span>
+                                    @endif
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">{{ \Carbon\Carbon::parse($line['date'])->format('d/m/Y') }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 font-semibold">{{ Money::format($line['amount_cents']) }}</td>
+                                <td class="max-w-[20rem] px-4 py-3 text-muted-foreground">
+                                    <p class="break-words">{{ $line['memo'] !== '' ? $line['memo'] : '—' }}</p>
+                                    @if ($line['external_id'])
+                                        <p class="mt-1 break-all font-mono text-[11px]">ID: {{ $line['external_id'] }}</p>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold {{ $badge }}">{{ $label }}</span>
+                                    @if (!empty($line['reason']))
+                                        <p class="mt-1 max-w-[14rem] text-xs text-muted-foreground">{{ $line['reason'] }}</p>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-3">
+                                    @if ($confidence === 'ambiguo')
+                                        <label for="choice-{{ $line['index'] }}" class="sr-only">Escolher cobrança para o lançamento {{ $line['index'] + 1 }}</label>
+                                        <select id="choice-{{ $line['index'] }}" name="choice[{{ $line['index'] }}]" class="field h-10 max-w-[18rem] text-sm">
+                                            <option value="">Escolha uma cobrança</option>
+                                            @foreach ($line['candidates'] as $candidate)
+                                                <option value="{{ $candidate['id'] }}">{{ $candidate['code'] }} · {{ $candidate['payer_name'] }} · {{ Money::format($candidate['amount_cents']) }} · vence {{ \Carbon\Carbon::parse($candidate['due_on'])->format('d/m') }}</option>
+                                            @endforeach
+                                        </select>
+                                    @elseif (is_array($line['charge']))
+                                        <p class="font-semibold">{{ $line['charge']['code'] }} · {{ $line['charge']['payer_name'] }}</p>
+                                        <p class="text-xs text-muted-foreground">{{ Money::format($line['charge']['amount_cents']) }} · vence {{ \Carbon\Carbon::parse($line['charge']['due_on'])->format('d/m/Y') }}</p>
+                                    @else
+                                        <span class="text-muted-foreground">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4">
+            <p class="text-sm text-muted-foreground">Só os lançamentos marcados serão aplicados. Os débitos foram ignorados.</p>
+            <div class="flex gap-2">
+                <a href="{{ route('statement.form') }}" class="btn btn-outline">Cancelar</a>
+                <button type="button" class="btn btn-primary" @click="confirmApply()">Aplicar selecionadas</button>
+            </div>
+        </div>
+    </section>
+</form>
+@endsection
