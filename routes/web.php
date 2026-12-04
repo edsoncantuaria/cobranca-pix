@@ -1,7 +1,48 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChargeController;
+use App\Http\Controllers\DemoPaymentController;
+use App\Http\Controllers\PublicChargeController;
+use App\Http\Controllers\ReconciliationController;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::view('/', 'landing')->name('landing');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/entrar', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/entrar', [AuthController::class, 'login'])->name('login.store');
+    Route::get('/criar-conta', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/criar-conta', [AuthController::class, 'register'])->name('register.store')->middleware('throttle:10,1');
+    Route::get('/recuperar-acesso', [AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('/recuperar-acesso', [AuthController::class, 'sendReset'])->name('password.email')->middleware('throttle:5,1');
+    Route::get('/redefinir-senha/{token}', [AuthController::class, 'showReset'])->name('password.reset');
+    Route::post('/redefinir-senha', [AuthController::class, 'reset'])->name('password.update')->middleware('throttle:10,1');
 });
+
+Route::post('/sair', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/cobrancas', [ChargeController::class, 'index'])->name('charges.index');
+    Route::get('/cobrancas/nova', [ChargeController::class, 'create'])->name('charges.create');
+    Route::post('/cobrancas', [ChargeController::class, 'store'])->name('charges.store');
+    Route::get('/cobrancas/{charge}', [ChargeController::class, 'show'])->name('charges.show');
+    Route::delete('/cobrancas/{charge}', [ChargeController::class, 'destroy'])->name('charges.destroy');
+    Route::post('/cobrancas/{charge}/simular', [ChargeController::class, 'simulate'])->name('charges.simulate');
+
+    Route::get('/conferencia', [ReconciliationController::class, 'index'])->name('reconciliation.index');
+    Route::post('/conferencia/{event}/aceitar', [ReconciliationController::class, 'accept'])->name('reconciliation.accept');
+    Route::get('/recebidos', [ReconciliationController::class, 'received'])->name('received');
+
+    Route::get('/configuracoes', [SettingsController::class, 'edit'])->name('settings.edit');
+    Route::put('/configuracoes', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/configuracoes/webhook', [SettingsController::class, 'rotateWebhook'])->name('settings.webhook');
+});
+
+Route::get('/p/{token}', [PublicChargeController::class, 'show'])->name('public.ficha');
+Route::get('/p/{token}/recibo', [PublicChargeController::class, 'receipt'])->name('public.recibo');
+
+Route::post('/webhooks/pix/{token}', [WebhookController::class, 'pix'])->name('webhooks.pix')->middleware('throttle:120,1');
+Route::post('/demo/pago', DemoPaymentController::class)->name('demo.pago')->middleware('throttle:60,1');

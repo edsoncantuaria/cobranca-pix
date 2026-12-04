@@ -1,0 +1,12 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A1628">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="@yield('og_title', 'Quita · Cobrança Pix com QR e conferência')">
+<meta property="og:description" content="Gere a cobrança Pix, mostre o QR e confira o pagamento. Para MEI e autônomo. Demonstração: nenhum dinheiro real.">
+<meta property="og:image" content="{{ url('/brand/og.png') }}">
+<meta name="description" content="Gere a cobrança Pix, mostre o QR e confira o pagamento. Para MEI e autônomo. Demonstração: nenhum dinheiro real.">
+@vite(['resources/css/app.css', 'resources/js/app.js'])

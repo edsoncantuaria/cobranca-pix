@@ -1,58 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Quita
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Cobrou. Quitou.** Cobrança Pix com QR e conferência para MEI e autônomo: gere a ficha, mostre o QR, confira se o valor que chegou é o valor que você pediu.
 
-## About Laravel
+> **ATENÇÃO: DEMONSTRAÇÃO, NENHUM DINHEIRO REAL.**
+> O QR usa uma chave Pix **fictícia** (`quita-demo-fixture-0000`). Nenhum banco, PSP ou conta é consultado. O "pagamento" é simulado por um botão ou por um aviso assinado que você mesmo envia. Não aponte um app bancário para mover dinheiro de verdade: não há conta recebedora por trás.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Cobranças](docs/img/cobrancas.png)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## O que faz
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Nova cobrança** com valor em reais (`1.250,50`), descrição, pagador e vencimento; pré-visualização ao vivo da ficha que o pagador vai ver.
+- **Ficha de cobrança** com QR grande, código **copia-e-cola** (BR Code estático EMV com CRC16 conferido), andamento (criada, aguardando, paga) e link público para o pagador (`/p/{token}`).
+- **Estados**: `aberta`, `paga`, `expirada`. Transições testadas: aberta para paga ou expirada, expirada ainda aceita pagamento tardio, paga é final e idempotente.
+- **Aviso de pagamento** por webhook assinado (HMAC-SHA256 com carimbo de tempo) ou `POST /demo/pago` com token de demonstração. Reenviar o mesmo `event_id` não duplica nada.
+- **Conferência**: cada aviso é comparado com a cobrança. Resultados: casou, valor diferente (fica pendente até você aceitar, com modal de confirmação), cobrança já paga, sem cobrança correspondente.
+- **Recibo** HTML do pagamento (imprimir ou salvar em PDF pelo navegador), com aviso de demonstração.
+- Listagem com totais, filtros (todas, abertas, pagas, vencidas) e busca; mobile com barra inferior.
+- Login, cadastro e recuperação de senha **reais** (e-mail com link de uso único). Nenhuma credencial aparece na interface.
+- Toda confirmação (apagar cobrança, aceitar diferença, renovar segredo do webhook) usa um **modal do sistema** acessível; nunca o diálogo nativo do navegador, e um teste e2e garante isso.
 
-## Learning Laravel
+## Recorte frente aos outros projetos da vitrine
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Projeto | Foco | O que o Quita **não** faz |
+|---|---|---|
+| Point Of Sale (#33) | Caixa, estoque, venda mista, fechamento | Não tem caixa, estoque nem venda; só a cobrança Pix avulsa e sua conferência |
+| Assistente de cobrança (#3) | Régua e mensagens de cobrança | Não envia lembretes nem automatiza cobrança recorrente; o link/WhatsApp é um atalho manual |
+| **Quita (#52)** | Cobrança Pix pontual com QR, conferência e recibo | Não fala com PSP real, não tem conciliação bancária, não emite nota fiscal |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Rodar localmente
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Requisitos: PHP 8.3+, Composer, Node 22+.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm ci && npm run build
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite   # ou deixe o Laravel criar
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Conta de demonstração criada pelo seed (existe só no seed, nunca na tela):
+`demo@quita.example` / `quita-demo-2026`. Ou crie a sua em `/criar-conta`.
 
-## Contributing
+Para exercitar o endpoint de demonstração, defina `QUITA_DEMO_TOKEN` no `.env`:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+curl -X POST http://127.0.0.1:8000/demo/pago \
+  -H "X-Demo-Token: $QUITA_DEMO_TOKEN" -H "Content-Type: application/json" \
+  -d '{"txid":"QUITA…"}'            # txid aparece na ficha; "amount_cents" opcional
+```
 
-## Code of Conduct
+### Webhook assinado
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`POST /webhooks/pix/{token}` (endereço e segredo em **Configurações**). Cabeçalho `X-Quita-Signature: t=<unix>,v1=<hex>`, onde `v1 = HMAC_SHA256("<unix>.<corpo>", segredo)`; tolerância de 5 minutos.
 
-## Security Vulnerabilities
+```json
+{"event_id":"abc-1","txid":"QUITA…","amount_cents":2500,"payer_name":"Marina Costa"}
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Verificações
 
-## License
+```bash
+php artisan test                 # 46 testes
+vendor/bin/pint --test
+vendor/bin/phpstan analyse       # Larastan nível 5
+npm run check                    # tokens WCAG AA, CSS sincronizado, textos
+npx playwright test              # 4 e2e com axe (desktop e mobile)
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Números medidos e limites em [docs/relatorio.md](docs/relatorio.md) e [docs/revisao.md](docs/revisao.md). Identidade visual em [docs/identidade.md](docs/identidade.md).
+
+## Stack
+
+Laravel 13, PHP 8.5, Blade + Alpine.js, Tailwind v4, SQLite, `chillerlan/php-qrcode`. Docker: `docker build -t quita .` (migrações e seed opcional via `QUITA_SEED_DEMO=true`; defina `APP_KEY`).
+
+## Licença
+
+MIT.

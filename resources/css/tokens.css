@@ -1,0 +1,52 @@
+/* Gerado por scripts/gen-tokens.mjs a partir de design/tokens.json. Não edite à mão. */
+:root {
+  --q-background: #F6F5F0;
+  --q-card: #FFFFFF;
+  --q-foreground: #0A1628;
+  --q-muted: #ECE9DF;
+  --q-muted-foreground: #4A5568;
+  --q-border: #D8D4C6;
+  --q-input: #B9B4A4;
+  --q-primary: #0A1628;
+  --q-primary-foreground: #FFFFFF;
+  --q-amber: #FFCD00;
+  --q-amber-foreground: #0A1628;
+  --q-amber-text: #6B4F00;
+  --q-success: #0F7A4A;
+  --q-success-soft: #E4F2EA;
+  --q-destructive: #A11D1D;
+  --q-destructive-soft: #F8E6E4;
+  --q-ink-surface: #0A1628;
+  --q-ink-surface-foreground: #F6F5F0;
+  --q-ink-surface-muted: #A9B3C4;
+  --q-radius-sm: 6px;
+  --q-radius-md: 8px;
+  --q-radius-lg: 12px;
+}
+
+@theme inline {
+  --color-background: var(--q-background);
+  --color-card: var(--q-card);
+  --color-foreground: var(--q-foreground);
+  --color-muted: var(--q-muted);
+  --color-muted-foreground: var(--q-muted-foreground);
+  --color-border: var(--q-border);
+  --color-input: var(--q-input);
+  --color-primary: var(--q-primary);
+  --color-primary-foreground: var(--q-primary-foreground);
+  --color-amber: var(--q-amber);
+  --color-amber-foreground: var(--q-amber-foreground);
+  --color-amber-text: var(--q-amber-text);
+  --color-success: var(--q-success);
+  --color-success-soft: var(--q-success-soft);
+  --color-destructive: var(--q-destructive);
+  --color-destructive-soft: var(--q-destructive-soft);
+  --color-ink-surface: var(--q-ink-surface);
+  --color-ink-surface-foreground: var(--q-ink-surface-foreground);
+  --color-ink-surface-muted: var(--q-ink-surface-muted);
+  --radius-sm: var(--q-radius-sm);
+  --radius-md: var(--q-radius-md);
+  --radius-lg: var(--q-radius-lg);
+  --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
