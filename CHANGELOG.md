@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 (2026-12-04)
+### Added
+- Importar extrato bancário (OFX 1.x SGML e 2.x XML; CSV com `;` ou `,`, BOM e decimal brasileiro) para conciliar créditos com cobranças abertas.
+- Prévia da conciliação com confiança (Forte, Provável, Ambíguo, Sem cobrança, Já importado), seleção acessível e aplicação confirmada por modal do sistema.
+- Casamento por txid no histórico, por valor exato (com afinidade de nome) e tratamento de ambiguidade; uma cobrança não é casada duas vezes na mesma importação.
+- Aplicação idempotente reaproveitando o conciliador existente (`stmt:` + id externo, origem `extrato`), com bloqueio de reimportação do mesmo lançamento.
+- Fixtures sintéticas de exemplo (OFX ISO-8859-1 e CSV) e download pela própria tela, sem arquivo real no repositório.
+- Limites e erros claros em português (2 MB, 2.000 lançamentos, formato não reconhecido) e proteção por autenticação/throttle.
+
+### Changed
+- Tela de Conferência ganhou acesso a "Importar extrato".
+- 92 testes PHPUnit e 5 e2e Playwright com axe cobrindo o fluxo de importação.
+
 ## 0.2.0 (2026-12-04)
 ### Added
 - Telas internas redesenhadas a partir de protótipos do Stitch: Configurações (quem recebe, conta, senha, webhook com copiar/mostrar, zona de perigo), Recebidos (período, totais, agrupado por dia), Cadastro (lista de primeiros passos, força da senha, aviso de demonstração) e páginas de erro 403, 404, 419, 429, 500 e 503 no visual do produto.

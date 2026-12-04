@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '0.2.0',
+    'version' => '0.3.0',
 
     // Demonstração: o QR usa SEMPRE esta chave fictícia, nunca uma chave Pix real.
     'pix_key' => 'quita-demo-fixture-0000',
