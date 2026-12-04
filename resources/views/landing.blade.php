@@ -97,6 +97,34 @@
         </div>
     </section>
 
+    <section class="mx-auto max-w-6xl px-5 pb-24" aria-labelledby="faq-t">
+        <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+            <h2 id="faq-t" class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Perguntas antes de criar a conta.</h2>
+            <div class="border-t border-border">
+            <details class="group border-b border-border py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">O Quita recebe o dinheiro por mim?<span class="font-mono text-xl text-muted-foreground transition group-open:rotate-45" aria-hidden="true">+</span></summary>
+                <p class="mt-2 max-w-2xl text-muted-foreground">Não. O Pix cai direto na sua conta. O Quita gera a ficha com QR e copia-e-cola e confere o aviso de pagamento contra a cobrança.</p>
+            </details>
+            <details class="group border-b border-border py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">De onde vem o aviso de que o cliente pagou?<span class="font-mono text-xl text-muted-foreground transition group-open:rotate-45" aria-hidden="true">+</span></summary>
+                <p class="mt-2 max-w-2xl text-muted-foreground">De um webhook assinado (HMAC-SHA256) que seu banco ou PSP envia para o endereço da sua conta. Nesta demonstração o pagamento é simulado por um botão ou por um aviso que você mesmo envia.</p>
+            </details>
+            <details class="group border-b border-border py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">E se o cliente pagar um valor diferente?<span class="font-mono text-xl text-muted-foreground transition group-open:rotate-45" aria-hidden="true">+</span></summary>
+                <p class="mt-2 max-w-2xl text-muted-foreground">A cobrança não vira paga sozinha. O aviso fica na Conferência como valor diferente e você decide se aceita.</p>
+            </details>
+            <details class="group border-b border-border py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">Posso usar com dinheiro de verdade?<span class="font-mono text-xl text-muted-foreground transition group-open:rotate-45" aria-hidden="true">+</span></summary>
+                <p class="mt-2 max-w-2xl text-muted-foreground">Ainda não. A chave Pix da demonstração é fictícia e não há banco ou PSP oficial por trás.</p>
+            </details>
+            <details class="group border-b border-border py-4">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">Preciso de CNPJ?<span class="font-mono text-xl text-muted-foreground transition group-open:rotate-45" aria-hidden="true">+</span></summary>
+                <p class="mt-2 max-w-2xl text-muted-foreground">Não. Serve para MEI e para autônomo: você informa o nome de quem recebe e emite as fichas.</p>
+            </details>
+            </div>
+        </div>
+    </section>
+
     <section class="bg-amber text-amber-foreground" aria-labelledby="demo-t">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10">
             <h2 id="demo-t" class="max-w-xl text-2xl font-bold leading-tight tracking-tight sm:text-3xl">Demonstração: nenhum dinheiro real, nenhum banco ou PSP oficial por trás.</h2>
