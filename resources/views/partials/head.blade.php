@@ -8,5 +8,6 @@
 <meta property="og:title" content="@yield('og_title', 'Quita · Cobrança Pix com QR e conferência')">
 <meta property="og:description" content="Gere a cobrança Pix, mostre o QR e confira o pagamento. Para MEI e autônomo. Demonstração: nenhum dinheiro real.">
 <meta property="og:image" content="{{ url('/brand/og.png') }}">
-<meta name="description" content="Gere a cobrança Pix, mostre o QR e confira o pagamento. Para MEI e autônomo. Demonstração: nenhum dinheiro real.">
+<meta name="description" content="@yield('meta_description', 'Gere a cobrança Pix, mostre o QR e confira o pagamento. Para MEI e autônomo. Demonstração: nenhum dinheiro real.')">
+<link rel="canonical" href="@yield('canonical', url()->current())">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
