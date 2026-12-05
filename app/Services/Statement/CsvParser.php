@@ -43,7 +43,7 @@ final class CsvParser
             $memo = $this->cell($row, $map['memo']);
             $memo = $this->cleanMemo($memo);
 
-            [$cents, $isDebit] = $this->resolveAmount($row, $map);
+            [$cents, $isDebit] = CsvAmount::resolve($row, $map);
             if ($cents === null) {
                 // linha sem valor legível: ignora silenciosamente
                 continue;
@@ -132,99 +132,6 @@ final class CsvParser
         }
 
         return $map;
-    }
-
-    /**
-     * @param  list<string>  $row
-     * @param  array{date: int|null, amount: int|null, credit: int|null, debit: int|null, memo: int|null}  $map
-     * @return array{0: int|null, 1: bool}
-     */
-    private function resolveAmount(array $row, array $map): array
-    {
-        // Colunas separadas crédito/débito
-        if ($map['credit'] !== null || $map['debit'] !== null) {
-            $credit = $this->parseAmount($this->cell($row, $map['credit']));
-            $debit = $this->parseAmount($this->cell($row, $map['debit']));
-            if ($debit !== null && $debit > 0) {
-                return [$debit, true];
-            }
-            if ($credit !== null && $credit > 0) {
-                return [$credit, false];
-            }
-            // alguns bancos põem sinal na coluna de crédito
-            if ($credit !== null && $credit < 0) {
-                return [abs($credit), true];
-            }
-
-            return [null, false];
-        }
-
-        $value = $this->parseAmount($this->cell($row, $map['amount']));
-        if ($value === null) {
-            return [null, false];
-        }
-        if ($value < 0) {
-            return [abs($value), true];
-        }
-
-        return [$value, false];
-    }
-
-    private function parseAmount(string $raw): ?int
-    {
-        $value = trim($raw);
-        if ($value === '' || $value === '-') {
-            return null;
-        }
-        $value = str_replace(['R$', ' ', "\u{00A0}"], '', $value);
-        if ($value === '') {
-            return null;
-        }
-
-        $negative = false;
-        if (str_starts_with($value, '(') && str_ends_with($value, ')')) {
-            $negative = true;
-            $value = substr($value, 1, -1);
-        }
-        if (str_starts_with($value, '-')) {
-            $negative = true;
-            $value = substr($value, 1);
-        }
-        if (str_starts_with($value, '+')) {
-            $value = substr($value, 1);
-        }
-
-        if (! preg_match('/^\d[\d.,]*$/', $value)) {
-            return null;
-        }
-
-        $hasDot = str_contains($value, '.');
-        $hasComma = str_contains($value, ',');
-        if ($hasDot && $hasComma) {
-            if (strrpos($value, ',') > strrpos($value, '.')) {
-                $value = str_replace('.', '', $value);
-                $value = str_replace(',', '.', $value);
-            } else {
-                $value = str_replace(',', '', $value);
-            }
-        } elseif ($hasComma) {
-            $value = str_replace('.', '', $value);
-            $value = str_replace(',', '.', $value);
-        } elseif ($hasDot) {
-            // pode ser milhar (1.234) ou decimal (1.23). Se for formato milhar exato, trata como milhar.
-            if (preg_match('/^\d{1,3}(\.\d{3})+$/', $value)) {
-                $value = str_replace('.', '', $value);
-            }
-            // senão mantém ponto como decimal
-        }
-
-        if (! is_numeric($value)) {
-            return null;
-        }
-
-        $cents = (int) round(((float) $value) * 100);
-
-        return $negative ? -$cents : $cents;
     }
 
     private function parseDate(string $raw): CarbonImmutable
