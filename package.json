@@ -9,7 +9,9 @@
         "tokens:check": "node scripts/gen-tokens.mjs --check",
         "logo": "node scripts/gen-logo.mjs",
         "copy:check": "node scripts/check-copy.mjs",
-        "check": "npm run tokens:check && npm run copy:check"
+        "check": "npm run tokens:check && npm run copy:check",
+        "test:e2e": "npx playwright test",
+        "screenshots": "node scripts/screenshots.mjs"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",

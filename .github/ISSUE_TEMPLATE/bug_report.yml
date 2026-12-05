@@ -1,0 +1,29 @@
+name: Bug
+description: Reportar um problema
+labels: ["bug"]
+body:
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: O que você esperava e o que aconteceu de fato.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão / commit
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / captura de tela
+      render: shell

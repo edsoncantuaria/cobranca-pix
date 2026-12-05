@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.1 (2026-12-05)
+### Added
+- README.md (EN) + README.pt-BR.md no padrão de vitrine (switcher, quickstart com saída esperada, o que é/não é, tabela "O que valida" mapeada a testes, capturas, decisões).
+- Landing de venda (`/`) com SEO (meta/OG/canonical), sitemap/robots/manifest, seções de problema→solução, recursos com prova, limites, planos/piloto, FAQ e CTAs (demo + edsondev.com.br).
+- Animação-assinatura no hero (ficha que confere e recebe carimbo QUITADO) com `prefers-reduced-motion` (estado final estático) e entrada ao rolar (IntersectionObserver).
+- Script determinístico `npm run screenshots` (Playwright + ffmpeg) gerando hero/landing/cobranças/nova/ficha/conferência/importar-extrato/recibo, `og.png` (1280x640) e `docs/assets/preview.gif`.
+- CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, templates de issue/PR, CI (`composer run check` + `npm run check`).
+- `docs/decisions.md` com mapeamento da referência `laravel/laravel` para o código.
+
+### Changed
+- `StatementImportController` ficou fino; lógica movida para `app/Services/Statement/StatementImportService.php`. `CsvAmount` extraído do `CsvParser` (nenhum arquivo de produção > 300 linhas).
+- `composer.json` com scripts `lint/format/format:check/typecheck/check`; `AGENTS.md` curto com comandos do projeto.
+- 7 testes e2e de landing (axe com contraste ativo, overflow 360/768/1440, reduced-motion, links/CTAs, SEO).
+
 ## 0.3.0 (2026-12-04)
 ### Added
 - Importar extrato bancário (OFX 1.x SGML e 2.x XML; CSV com `;` ou `,`, BOM e decimal brasileiro) para conciliar créditos com cobranças abertas.

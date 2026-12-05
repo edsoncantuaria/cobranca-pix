@@ -1,47 +1,28 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Quita
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Aplicação Laravel (PHP 8.3+, SQLite, Blade/Alpine/Tailwind). Produto de demonstração: cobrança Pix com QR e conferência.
 
-## Prerequisites
+## Comandos
 
-Verify that PHP and Composer are available:
+```bash
+composer run setup      # install + .env + key + migrate + npm install/build
+composer run dev        # ambiente de desenvolvimento (serve/queue/logs/vite)
+composer run check      # gate: pint --test + phpstan + php artisan test
+composer run test       # testes PHPUnit
+composer run lint       # pint --test
+composer run format     # pint (corrige estilo)
 
-```sh
-php -v
-composer -V
+npm run build           # build dos assets (Vite)
+npm run dev             # Vite em watch
+npm run check           # tokens WCAG AA + consistência de cópia
+npm run screenshots     # gera capturas em docs/screenshots/ e preview.gif
+npx playwright test     # e2e (desktop + mobile)
 ```
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+## Convenções
 
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+- Controllers finos; regra de negócio em `app/Services/` (e `app/Services/Statement/`); utilitários puros em `app/Support/`.
+- Validação no servidor é autoridade; mensagens em pt-BR.
+- Não commitar `.env` nem segredos. Não mover dinheiro real (chave Pix fictícia).
+- Mudança de regra/validação => teste (positivo + negativo/borda).
+- Rodar `composer run check` antes de concluir.
