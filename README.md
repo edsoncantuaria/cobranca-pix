@@ -48,6 +48,24 @@ INFO  Server running on [http://127.0.0.1:8000].  Press Ctrl+C to stop the serve
 
 Open `http://127.0.0.1:8000`. Demo account created by the seed (seed/README only, never shown in the UI): `demo@quita.example` / `quita-demo-2026`.
 
+## Run as a demo (Docker)
+
+Production image, port 3000, SQLite in a volume at `/data`:
+
+```sh
+docker build -t edsondev-demo-quita .
+docker run -d --name edsondev-demo-quita -p 3000:3000 \
+  -e QUITA_SEED_DEMO=true -e APP_URL=https://quita.edsondev.com.br -e TRUSTED_PROXIES='*' \
+  -e DEMO_RESET_HOURS=6 -m 192m -v quita_data:/data edsondev-demo-quita
+```
+
+On the first boot the entrypoint creates the SQLite database, runs the migrations, seeds the demo account
+(`DatabaseSeeder`) and generates a random `APP_KEY` persisted in the volume (`/data/app_key.txt`, never committed).
+A background loop re-creates the database from the seed every `DEMO_RESET_HOURS` hours (default 6; `0` disables it),
+logging each reset to stdout. Health check: `GET /health` (also used by the Docker `HEALTHCHECK`).
+
+Demo credential: `demo@quita.example` / `quita-demo-2026`.
+
 ## What it validates
 
 Input/business-rule validations covered by automated tests: charge amount (BRL format, min/max), due date (not in past), required fields/lengths, charge state transitions (open→paid/expired, paid is final, idempotent), signed webhook (HMAC+timestamp, invalid/missing signature/token/payload), payment amount vs expected (mismatch held for decision), OFX/CSV import (format, empty, size/line limits, encoding, duplicate import), and owner-scope/IDOR. Full table: [README.pt-BR.md](README.pt-BR.md#o-que-valida).

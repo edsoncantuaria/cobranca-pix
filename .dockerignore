@@ -8,8 +8,7 @@ storage/logs/*
 bootstrap/cache/*.php
 database/*.sqlite
 database/*.sqlite-*
-docs/rascunhos
-docs/img
+docs
 e2e
 tests
 .github
