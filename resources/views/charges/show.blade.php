@@ -22,30 +22,34 @@
     @include('partials.ficha', ['charge' => $charge])
 
     <div class="space-y-6">
-        <section class="rounded-md border border-border bg-card p-5" aria-labelledby="andamento">
+        <section class="ficha p-5" aria-labelledby="andamento">
             <h2 id="andamento" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Andamento</h2>
-            <ol class="mt-4 space-y-5 border-l border-input pl-5">
-                <li class="relative"><span class="absolute -left-[26px] top-1 size-3 rounded-full bg-success"></span><p class="font-semibold">Criada</p><p class="text-sm text-muted-foreground">{{ $charge->created_at->format('d/m/Y H:i') }}</p></li>
-                <li class="relative"><span class="absolute -left-[26px] top-1 size-3 rounded-full {{ $now === 'paga' ? 'bg-success' : ($now === 'expirada' ? 'bg-destructive' : 'bg-amber ring-2 ring-foreground') }}"></span>
+            <ol class="mt-4 space-y-5 border-l-2 border-border pl-5">
+                <li class="relative"><span class="absolute -left-[27px] top-1 size-3 rounded-full bg-success"></span><p class="font-semibold">Criada</p><p class="text-sm text-muted-foreground">{{ $charge->created_at->format('d/m/Y H:i') }}</p></li>
+                <li class="relative"><span class="absolute -left-[27px] top-1 size-3 rounded-full {{ $now === 'paga' ? 'bg-success' : ($now === 'expirada' ? 'bg-destructive' : 'bg-success ring-4 ring-success-soft') }}"></span>
                     <p class="font-semibold">{{ $now === 'expirada' ? 'Vencida' : 'Aguardando pagamento' }}</p><p class="text-sm text-muted-foreground">Vence em {{ $charge->due_on->format('d/m/Y') }}</p></li>
-                <li class="relative"><span class="absolute -left-[26px] top-1 size-3 rounded-full border-2 {{ $now === 'paga' ? 'border-success bg-success' : 'border-input bg-card' }}"></span>
+                <li class="relative"><span class="absolute -left-[27px] top-1 size-3 rounded-full border-2 {{ $now === 'paga' ? 'border-success bg-success' : 'border-input bg-card' }}"></span>
                     <p class="font-semibold {{ $now === 'paga' ? 'text-success' : 'text-muted-foreground' }}">Pago (demo)</p><p class="text-sm text-muted-foreground">{{ $charge->paid_at ? $charge->paid_at->format('d/m/Y H:i').' · via '.($charge->paid_via === 'webhook' ? 'aviso do banco' : 'simulação') : 'Ainda não recebido' }}</p></li>
             </ol>
+            <p class="mt-5 flex items-center gap-2.5 text-sm text-muted-foreground">
+                <svg class="draw-check not-hero" style="width: 22px; height: 22px" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.5l3.2 3.2L18.5 9"/></svg>
+                <span>O check se desenha quando o pagamento é confirmado.</span>
+            </p>
         </section>
 
         @if ($now === 'paga')
-            <section class="rounded-md border border-border bg-card p-5" aria-labelledby="conf">
+            <section class="ficha p-5" aria-labelledby="conf">
                 <h2 id="conf" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Conferência</h2>
                 <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
                     <dt class="text-muted-foreground">Esperado</dt><dd class="text-right font-semibold">{{ $charge->amount() }}</dd>
                     <dt class="text-muted-foreground">Recebido</dt><dd class="text-right font-semibold">{{ \App\Support\Money::format((int) $charge->paid_amount_cents) }}</dd>
-                    <dt class="text-muted-foreground">Diferença</dt><dd class="text-right font-semibold">{{ \App\Support\Money::format((int) $charge->paid_amount_cents - $charge->amount_cents) }}</dd>
+                    <dt class="text-muted-foreground">Diferença</dt><dd class="text-right font-semibold {{ $charge->paid_amount_cents === $charge->amount_cents ? 'text-success' : 'text-waiting-text' }}">{{ \App\Support\Money::format((int) $charge->paid_amount_cents - $charge->amount_cents) }}</dd>
                     <dt class="text-muted-foreground">txid</dt><dd class="break-all text-right font-mono text-xs">{{ $charge->txid }}</dd>
                 </dl>
             </section>
         @else
             @if (config('quita.demo'))
-            <section class="rounded-md border border-border bg-card p-5" aria-labelledby="sim">
+            <section class="ficha p-5" aria-labelledby="sim">
                 <h2 id="sim" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Simular pagamento (demo)</h2>
                 <p class="mt-2 text-sm text-muted-foreground">Nenhum dinheiro real: isto dispara o mesmo caminho do aviso de pagamento, para você ver a conferência funcionando.</p>
                 <div class="mt-4 flex flex-wrap gap-2">
@@ -55,7 +59,7 @@
             </section>
             @endif
             <form method="POST" action="{{ route('charges.destroy', $charge) }}" data-confirm="Apagar a cobrança {{ $charge->code() }}?" data-confirm-text="A ficha e o link do pagador deixam de funcionar. Isto não pode ser desfeito." data-confirm-label="Apagar cobrança" data-confirm-tone="danger">@csrf @method('DELETE')
-                <button class="btn btn-outline text-destructive">@include('partials.icon', ['name' => 'trash', 'class' => 'size-4']) Apagar cobrança</button>
+                <button class="btn btn-danger">@include('partials.icon', ['name' => 'trash', 'class' => 'size-4']) Apagar cobrança</button>
             </form>
         @endif
     </div>

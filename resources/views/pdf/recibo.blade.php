@@ -5,29 +5,29 @@
 <title>Recibo {{ $charge->code() }}</title>
 <style>
     @page { margin: 28px; }
-    body { font-family: 'DejaVu Sans', sans-serif; color: #0A1628; font-size: 11px; }
-    .band { background: #0F7A4A; color: #fff; padding: 9px 14px; font-weight: bold; letter-spacing: 1px; font-size: 10px; }
-    .band span { float: right; }
-    .box { border: 1px solid #D8D4C6; }
-    .valor-l { text-align: center; margin-top: 22px; font-size: 9px; letter-spacing: 1px; color: #4A5568; }
+    body { font-family: 'DejaVu Sans', sans-serif; color: #1A1D21; font-size: 11px; }
+    .box { border: 1px solid #E7E5DC; border-radius: 8px; }
+    .topo { padding: 12px 16px; border-bottom: 1px solid #E7E5DC; }
+    .titulo { color: #0E6B3C; font-weight: bold; letter-spacing: 1px; font-size: 10px; }
+    .topo span { float: right; color: #5A6472; font-weight: normal; }
+    .valor-l { text-align: center; margin-top: 22px; font-size: 9px; letter-spacing: 1px; color: #5A6472; }
     .valor { text-align: center; font-size: 34px; font-weight: bold; margin: 4px 0 6px; }
-    .stamp { text-align: center; color: #0F7A4A; font-size: 16px; font-weight: bold; letter-spacing: 3px; border: 2px solid #0F7A4A; width: 120px; margin: 10px auto 18px; padding: 8px 0; }
-    .picote { border-top: 1px dashed #B9B4A4; margin: 0; }
+    .quitado { text-align: center; color: #0E6B3C; font-size: 14px; font-weight: bold; letter-spacing: 2px; border: 1.5px solid #0E6B3C; border-radius: 6px; width: 140px; margin: 10px auto 18px; padding: 8px 0; background: #E6F4EB; }
     table { width: 100%; border-collapse: collapse; margin: 14px 0 6px; }
-    td { padding: 5px 14px; vertical-align: top; }
-    td.l { color: #4A5568; width: 40%; }
+    td { padding: 5px 16px; vertical-align: top; border-top: 1px solid #F1EFE8; }
+    tr:first-child td { border-top: 0; }
+    td.l { color: #5A6472; width: 40%; }
     td.r { text-align: right; font-weight: bold; }
     .tx { font-family: 'DejaVu Sans Mono', monospace; font-size: 8px; word-break: break-all; }
-    .nota { border-top: 1px dashed #B9B4A4; padding: 10px 14px; font-size: 8px; color: #4A5568; }
+    .nota { border-top: 1px solid #E7E5DC; padding: 10px 16px; font-size: 8px; color: #5A6472; }
 </style>
 </head>
 <body>
 <div class="box">
-    <div class="band">RECIBO DE PAGAMENTO <span>{{ $charge->code() }}</span></div>
+    <div class="topo"><span class="titulo">RECIBO DE PAGAMENTO</span> <span>{{ $charge->code() }} · pago e conferido</span></div>
     <div class="valor-l">VALOR RECEBIDO</div>
     <div class="valor">{{ \App\Support\Money::format((int) $charge->paid_amount_cents) }}</div>
-    <div class="stamp">QUITADO</div>
-    <div class="picote"></div>
+    <div class="quitado">QUITADO</div>
     <table>
         <tr><td class="l">Recebedor</td><td class="r">{{ $charge->user->merchant_name }}</td></tr>
         <tr><td class="l">Pagador</td><td class="r">{{ $charge->payer_name }}</td></tr>

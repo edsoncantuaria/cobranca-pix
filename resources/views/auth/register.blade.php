@@ -1,23 +1,5 @@
 @extends('layouts.auth')
 @section('title', 'Criar conta')
-@section('band', 'Nova conta')
-@section('band_code', 'QUITA · 001')
-@section('aside-note', 'Quem recebe dá nome à ficha. O nome do recebedor aparece no QR de todas as cobranças.')
-@section('ficha')
-    <div class="px-5 pb-5 pt-5">
-        <p class="text-sm text-muted-foreground">Nome de quem recebe</p>
-        <p class="text-3xl font-bold tracking-tight">Marina Design</p>
-    </div>
-    <div class="picote"></div>
-    <div class="p-5">
-        <p class="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Primeiros passos</p>
-        <ol class="mt-3 space-y-3">
-            @foreach (['Crie a conta', 'Gere a primeira ficha', 'Receba e confira'] as $i => $step)
-                <li class="flex items-center gap-3"><span class="grid size-6 place-items-center rounded-full border border-foreground text-xs font-bold">{{ $i + 1 }}</span>{{ $step }}</li>
-            @endforeach
-        </ol>
-    </div>
-@endsection
 @section('content')
     <h1 class="text-3xl font-bold tracking-tight">Abrir sua conta</h1>
     <p class="mt-2 text-muted-foreground">Leva um minuto. Sem cartão, sem cobrança por usar.</p>

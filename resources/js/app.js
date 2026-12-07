@@ -71,4 +71,42 @@ Alpine.data('newCharge', (init) => ({
     },
 }));
 
+// Movimento v2: contadores (KPIs) e checks que se desenham. Com
+// prefers-reduced-motion, tudo vai direto ao estado final estático.
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const formatBrl = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+const animateCounter = (el) => {
+    const target = parseInt(el.dataset.target, 10) || 0;
+    const money = el.hasAttribute('data-money');
+    const render = (v) => { el.textContent = money ? formatBrl(v) : String(v); };
+    if (reduceMotion) { render(target); return; }
+    const t0 = performance.now();
+    const dur = 1000;
+    const step = (now) => {
+        const p = Math.min((now - t0) / dur, 1);
+        render(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+};
+if (reduceMotion || !('IntersectionObserver' in window)) {
+    document.querySelectorAll('.counter[data-target]').forEach(animateCounter);
+} else {
+    const counterIo = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { animateCounter(e.target); counterIo.unobserve(e.target); } });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.counter[data-target]').forEach((el) => counterIo.observe(el));
+}
+
+const drawCheck = (el) => el.classList.add('is-done');
+if (reduceMotion || !('IntersectionObserver' in window)) {
+    document.querySelectorAll('.draw-check').forEach(drawCheck);
+} else {
+    const checkIo = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { drawCheck(e.target); checkIo.unobserve(e.target); } });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.draw-check:not(.is-done)').forEach((el) => checkIo.observe(el));
+}
+
 Alpine.start();

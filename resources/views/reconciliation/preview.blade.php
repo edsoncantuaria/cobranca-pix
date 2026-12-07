@@ -12,22 +12,12 @@
 </div>
 
 <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <div class="rounded-md border border-border bg-card px-5 py-4">
-        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Créditos lidos</p>
-        <p class="money mt-1 text-3xl">{{ $summary['credits'] }}</p>
+    @foreach ([['Créditos lidos', $summary['credits']], ['Débitos ignorados', $summary['debits_ignored']], ['Prontos para conferir', $summary['matchable']], ['Pedem atenção', $summary['ambiguous'] + $summary['none']]] as [$label, $value])
+    <div class="rounded-lg border border-border bg-card px-5 py-4" style="box-shadow: var(--shadow-card)">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{{ $label }}</p>
+        <p class="money mt-1.5 text-3xl">{{ $value }}</p>
     </div>
-    <div class="rounded-md border border-border bg-card px-5 py-4">
-        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Débitos ignorados</p>
-        <p class="money mt-1 text-3xl">{{ $summary['debits_ignored'] }}</p>
-    </div>
-    <div class="rounded-md border border-border bg-card px-5 py-4">
-        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Prontos para conferir</p>
-        <p class="money mt-1 text-3xl">{{ $summary['matchable'] }}</p>
-    </div>
-    <div class="rounded-md border border-border bg-card px-5 py-4">
-        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Pedem atenção</p>
-        <p class="money mt-1 text-3xl">{{ $summary['ambiguous'] + $summary['none'] }}</p>
-    </div>
+    @endforeach
 </div>
 
 <form method="POST" action="{{ route('statement.apply') }}" class="mt-6"
@@ -53,8 +43,8 @@
         }
       }" x-init="total()">
     @csrf
-    <section aria-labelledby="previa" class="overflow-hidden rounded-md border border-border bg-card">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-input px-5 py-4">
+    <section aria-labelledby="previa" class="ficha overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div>
                 <h2 id="previa" class="text-xl font-bold">Lançamentos do extrato</h2>
                 <p class="mt-1 text-sm text-muted-foreground">Forte e Provável já vêm marcados. Ambíguo precisa da sua escolha. Nada é aplicado sem confirmação.</p>
@@ -87,7 +77,7 @@
                                 $badge = match ($confidence) {
                                     'forte' => 'bg-success-soft text-success',
                                     'provavel' => 'bg-success-soft text-success',
-                                    'ambiguo' => 'bg-amber text-amber-foreground',
+                                    'ambiguo' => 'bg-waiting-soft text-waiting-text',
                                     'ja_importado' => 'bg-muted text-muted-foreground',
                                     default => 'bg-muted text-muted-foreground',
                                 };
@@ -119,7 +109,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <span class="inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold {{ $badge }}">{{ $label }}</span>
+                                    <span class="inline-flex rounded-pill px-2.5 py-1 text-xs font-semibold {{ $badge }}">{{ $label }}</span>
                                     @if (!empty($line['reason']))
                                         <p class="mt-1 max-w-[14rem] text-xs text-muted-foreground">{{ $line['reason'] }}</p>
                                     @endif

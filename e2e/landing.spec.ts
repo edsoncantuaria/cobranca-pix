@@ -39,6 +39,17 @@ function contrast(fg: [number, number, number, number], bg: [number, number, num
     return (lighter + 0.05) / (darker + 0.05);
 }
 
+// largura do preenchimento da barra do mês relativa ao trilho
+function fillRatio(page: Page) {
+    return page.evaluate(() => {
+        const bar = document.querySelector('#hero-bar');
+        const fill = bar?.querySelector('.fill');
+        const track = bar?.querySelector('.track');
+        if (!bar || !fill || !track) return 0;
+        return fill.getBoundingClientRect().width / track.getBoundingClientRect().width;
+    });
+}
+
 test.describe('landing', () => {
     test('SEO: meta description, OG, canonical presentes', async ({ page }) => {
         await page.goto('/');
@@ -95,19 +106,21 @@ test.describe('landing', () => {
         await page.goto('/');
         await page.waitForTimeout(1200);
 
-        // assinatura: deve estar no estado final (paga/conferida) e visível
-        const ficha = page.locator('#hero-ficha');
-        await expect(ficha).toHaveClass(/is-paid/);
-        const stampOpacity = await page.locator('#hero-stamp').evaluate((el) => getComputedStyle(el).opacity);
-        expect(parseFloat(stampOpacity)).toBeGreaterThan(0.9);
-        const bandText = await page.locator('#hero-band-text').innerText();
-        expect(bandText.toLowerCase()).toContain('paga');
+        // assinatura v2: barra do mês cheia (79,6%) e sem transição
+        const bar = page.locator('#hero-bar');
+        await expect(bar).toHaveClass(/is-filled/);
+        const ratio = await fillRatio(page);
+        expect(ratio).toBeGreaterThan(0.75);
+        expect(ratio).toBeLessThan(0.85);
 
-        // checks todos concluídos
-        const done = await page.locator('.hero-check.is-done').count();
-        const total = await page.locator('.hero-check').count();
+        // os 3 checks do hero terminam desenhados
+        const done = await page.locator('.hero-check .draw-check.is-done').count();
+        const total = await page.locator('.hero-check .draw-check').count();
         expect(done).toBe(total);
-        expect(total).toBeGreaterThan(0);
+        expect(total).toBe(3);
+
+        // valor final visível (count-up estático)
+        await expect(page.locator('#hero-mes .counter')).toHaveText(/R\$\s?3\.980,00/);
 
         // reveals visíveis sem animação
         const revealStyles = await page.locator('.reveal').first().evaluate((el) => {
@@ -125,13 +138,15 @@ test.describe('landing', () => {
         const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 1280, height: 800 } });
         const page = await context.newPage();
         await page.goto('/');
-        // logo após carregar, antes de completar a animação, a ficha não deve estar paga
-        const ficha = page.locator('#hero-ficha');
-        // aguarda aparecer e dar tempo da animação completar
-        await expect(ficha).toBeVisible();
+        const bar = page.locator('#hero-bar');
+        await expect(bar).toBeVisible();
+        // com movimento permitido, as transições da assinatura estão ativas (não é o estado estático do reduce)
+        const path = await page.locator('.hero-check .draw-check').first().evaluate((el) => getComputedStyle(el.querySelector('path')).transitionDuration);
+        expect(parseFloat(path)).toBeGreaterThan(0);
+        // a animação completa: barra cheia e os 3 checks terminam desenhados
         await page.waitForTimeout(3500);
-        await expect(ficha).toHaveClass(/is-paid/);
-        const done = await page.locator('.hero-check.is-done').count();
+        await expect(bar).toHaveClass(/is-filled/);
+        const done = await page.locator('.hero-check .draw-check.is-done').count();
         expect(done).toBe(3);
         await context.close();
     });

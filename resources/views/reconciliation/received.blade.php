@@ -5,30 +5,29 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-3xl font-bold tracking-tight">Recebidos</h1>
     <div class="flex flex-wrap items-center gap-2">
-        <nav aria-label="Período" class="flex overflow-hidden rounded-md border border-input">
+        <nav aria-label="Período" class="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-pill bg-muted p-1">
             @foreach (['mes' => 'Este mês', 'passado' => 'Mês passado', 'tudo' => 'Tudo'] as $key => $label)
-                <a href="{{ route('received', ['periodo' => $key]) }}" @if ($period === $key) aria-current="page" @endif class="px-3.5 py-2.5 text-sm {{ $period === $key ? 'bg-primary font-semibold text-primary-foreground' : 'bg-card hover:bg-muted' }}">{{ $label }}</a>
+                <a href="{{ route('received', ['periodo' => $key]) }}" @if ($period === $key) aria-current="page" @endif class="shrink-0 rounded-pill px-3.5 py-2 text-sm font-semibold {{ $period === $key ? 'bg-card text-foreground [box-shadow:var(--shadow-card)]' : 'text-muted-foreground hover:text-foreground' }}">{{ $label }}</a>
             @endforeach
         </nav>
         <a href="{{ route('received.csv', ['periodo' => $period]) }}" class="btn btn-outline h-11">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Exportar CSV</a>
     </div>
 </div>
 
-<dl class="mt-6 grid overflow-hidden rounded-md border border-border bg-card sm:grid-cols-3">
-    <div class="border-b border-border p-5 sm:border-b-0 sm:border-r"><dt class="text-sm text-muted-foreground">Recebido no período</dt><dd class="money mt-1 text-3xl text-success">{{ Money::format($total) }}</dd></div>
-    <div class="border-b border-border p-5 sm:border-b-0 sm:border-r"><dt class="text-sm text-muted-foreground">Pagamentos</dt><dd class="money mt-1 text-3xl">{{ $count }}</dd></div>
-    <div class="p-5"><dt class="text-sm text-muted-foreground">Ticket médio</dt><dd class="money mt-1 text-3xl">{{ Money::format($average) }}</dd></div>
+<dl class="mt-6 grid gap-3 sm:grid-cols-3">
+    <div class="rounded-lg border border-border bg-card p-5" style="box-shadow: var(--shadow-card)"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Recebido no período</dt><dd class="money mt-1.5 text-3xl text-success">{{ Money::format($total) }}</dd></div>
+    <div class="rounded-lg border border-border bg-card p-5" style="box-shadow: var(--shadow-card)"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Pagamentos</dt><dd class="money mt-1.5 text-3xl">{{ $count }}</dd></div>
+    <div class="rounded-lg border border-border bg-card p-5" style="box-shadow: var(--shadow-card)"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Ticket médio</dt><dd class="money mt-1.5 text-3xl">{{ Money::format($average) }}</dd></div>
 </dl>
 
 @if ($groups->isEmpty())
-    <div class="mt-6 rounded-md border border-dashed border-input bg-card p-10 text-center">
-        <div class="mx-auto mb-4 grid h-24 w-40 place-items-center rounded-sm border-2 border-dashed border-input font-mono text-lg font-bold text-input" aria-hidden="true">R$ 0,00</div>
+    <div class="mt-6 rounded-lg border border-dashed border-input bg-card p-10 text-center">
         <p class="text-lg font-semibold">{{ $period === 'tudo' ? 'Nada recebido ainda.' : 'Nada recebido neste período.' }}</p>
         <p class="mt-1 text-muted-foreground">{{ $period === 'tudo' ? 'Quando uma cobrança for paga, ela aparece aqui com o recibo.' : 'Mude o período ou veja tudo.' }}</p>
         <a href="{{ $period === 'tudo' ? route('charges.create') : route('received', ['periodo' => 'tudo']) }}" class="btn btn-primary mt-5">{{ $period === 'tudo' ? 'Gerar cobrança' : 'Ver tudo' }}</a>
     </div>
 @else
-    <div class="mt-6 overflow-hidden rounded-md border border-border bg-card">
+    <div class="mt-6 overflow-hidden rounded-lg border border-border bg-card" style="box-shadow: var(--shadow-card)">
         @foreach ($groups as $day => $items)
             @php $d = \Illuminate\Support\Carbon::parse($day); @endphp
             <h2 class="flex items-center justify-between border-b border-border bg-muted px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider {{ ! $loop->first ? 'border-t' : '' }}">

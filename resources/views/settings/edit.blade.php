@@ -44,7 +44,7 @@
                 <button type="button" class="btn btn-outline h-auto" @click="show = !show" :aria-pressed="show" x-text="show ? 'Ocultar' : 'Mostrar'">Mostrar</button></div>
         </div>
         <p class="label mt-4">Exemplo de cabeçalho de assinatura</p>
-        <pre class="overflow-x-auto rounded-md bg-ink-surface p-4 font-mono text-xs leading-relaxed text-ink-surface-foreground">X-Quita-Signature: t=&lt;unix&gt;,v1=HMAC_SHA256("&lt;unix&gt;.&lt;corpo&gt;", segredo)
+        <pre class="overflow-x-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed text-foreground">X-Quita-Signature: t=&lt;unix&gt;,v1=HMAC_SHA256("&lt;unix&gt;.&lt;corpo&gt;", segredo)
 {"event_id":"abc-1","txid":"QUITA…","amount_cents":2500}</pre>
         <form method="POST" action="{{ route('settings.webhook') }}" class="mt-5 flex justify-end" data-confirm="Renovar endereço e segredo do webhook?" data-confirm-text="O endereço e o segredo atuais param de funcionar na hora. Atualize quem envia os avisos." data-confirm-label="Renovar" data-confirm-tone="danger">@csrf
             <button class="btn btn-outline">Renovar endereço e segredo</button>

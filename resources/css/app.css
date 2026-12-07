@@ -1,10 +1,14 @@
-@import '@fontsource/outfit/400.css';
-@import '@fontsource/outfit/500.css';
-@import '@fontsource/outfit/600.css';
-@import '@fontsource/outfit/700.css';
-@import '@fontsource/outfit/800.css';
-@import '@fontsource/space-mono/400.css';
-@import '@fontsource/space-mono/700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/800.css';
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
 @import 'tailwindcss';
 @import './tokens.css';
 
@@ -13,51 +17,78 @@
 @layer base {
     html { -webkit-text-size-adjust: 100%; }
     body { @apply bg-background font-sans text-foreground antialiased; }
-    :focus-visible { outline: 2px solid var(--q-foreground); outline-offset: 2px; }
+
+    /* Títulos e valores grandes vivem na display (Space Grotesk); o corpo é Inter. */
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
+
+    /* Sombras suaves — sem relevo chapado. */
+    :root {
+        --shadow-card: 0 1px 2px rgba(26, 29, 33, 0.05), 0 8px 24px rgba(26, 29, 33, 0.06);
+        --shadow-card-lg: 0 2px 4px rgba(26, 29, 33, 0.06), 0 18px 44px rgba(26, 29, 33, 0.10);
+    }
+
+    :focus-visible { outline: 2px solid var(--q-primary); outline-offset: 2px; }
     [x-cloak] { display: none !important; }
 }
 
 @layer components {
-    /* Ficha: folha branca de cobrança com faixa de estado e picote tracejado. */
-    .ficha { @apply relative overflow-hidden rounded-md border border-border bg-card; }
-    .ficha-band { @apply flex items-center justify-between px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider; }
-    .ficha-band-open { background: var(--q-amber); color: var(--q-amber-foreground); }
-    .ficha-band-paid { background: var(--q-success); color: #fff; }
-    .ficha-band-expired { background: var(--q-destructive); color: #fff; }
-    .picote { @apply relative my-0 border-t border-dashed border-input; }
-    .picote::before, .picote::after {
-        content: ''; position: absolute; top: -9px; width: 18px; height: 18px; border-radius: 9999px;
-        background: var(--picote-bg, var(--q-background)); border: 1px solid var(--picote-border, var(--q-border));
-    }
-    .picote::before { left: -10px; }
-    .picote::after { right: -10px; }
-    .money { @apply font-bold tracking-tight tabular-nums; }
-    .label { @apply mb-1.5 block text-sm font-semibold; }
-    .field { @apply h-11 w-full rounded-md border border-input bg-card px-3 text-base text-foreground placeholder:text-muted-foreground; }
-    .field:focus-visible { outline-offset: 0; }
-    .field-error { @apply mt-1.5 text-sm font-medium text-destructive; }
-    .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-[filter] hover:brightness-95 disabled:cursor-not-allowed; }
-    .btn-primary { @apply bg-primary text-primary-foreground; }
-    .btn-outline { @apply border border-input bg-card text-foreground hover:bg-muted; }
-    .btn-danger { @apply bg-destructive text-white; }
-    .badge { @apply inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-bold; }
-    .badge-open { background: var(--q-amber); color: var(--q-amber-foreground); }
-    .badge-paid { @apply bg-success text-white; }
-    .badge-expired { @apply bg-destructive text-white; }
-    .stamp {
-        @apply grid size-36 place-items-center rounded-full border-[3px] border-success font-extrabold uppercase tracking-widest text-success;
-        box-shadow: inset 0 0 0 5px var(--q-card), inset 0 0 0 6.5px var(--q-success);
-        transform: rotate(-8deg);
-    }
+    /* Cartão limpo "Dia claro": raio 16, borda calma, sombra suave.
+       Sem faixa de estado no topo, sem picote, sem carimbo — o estado vive numa pílula. */
+    .ficha { @apply relative rounded-lg border border-border bg-card; box-shadow: var(--shadow-card); }
+    .money { @apply font-display font-bold tabular-nums; letter-spacing: -0.02em; }
+    .label { @apply mb-1.5 block text-sm font-bold; }
+    .field { @apply h-12 w-full rounded-md border-[1.5px] border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground; }
+    .field:focus { outline: none; border-color: var(--q-primary); box-shadow: 0 0 0 3px var(--q-success-soft); }
+    .field-error { @apply mt-1.5 text-sm font-semibold text-destructive; }
+    .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm px-4 text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-55; }
+    .btn-primary { @apply bg-primary text-primary-foreground hover:bg-primary-hover; }
+    .btn-outline { @apply border-[1.5px] border-input bg-card text-foreground hover:border-foreground hover:bg-muted; }
+    .btn-danger { @apply text-destructive hover:bg-destructive-soft; }
 
-    /* Landing: assinatura (carimbo) */
-    @keyframes stamp-in {
-        0% { opacity: 0; transform: scale(1.6) rotate(-12deg); }
-        60% { opacity: 1; transform: scale(0.96) rotate(-12deg); }
-        100% { opacity: .95; transform: scale(1) rotate(-12deg); }
+    /* Pílulas de estado com ponto (raio 999). */
+    .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 py-1 text-xs font-bold; }
+    .badge .dot { @apply size-[7px] shrink-0 rounded-full bg-current; }
+    .badge-open { background: var(--q-waiting-soft); color: var(--q-waiting-text); }
+    .badge-paid { background: var(--q-success-soft); color: var(--q-success); }
+    .badge-expired { background: var(--q-destructive-soft); color: var(--q-destructive); }
+
+    /* Motivo v2 — linha do mês: trilho neutro, preenchimento verde que enche ao entrar na tela. */
+    .month-bar .track { @apply h-2 overflow-hidden rounded-pill bg-muted; }
+    .month-bar .fill { @apply h-full w-0 rounded-pill bg-success; transition: width 1.1s cubic-bezier(.2, .7, .2, 1); }
+    .month-bar.is-filled .fill { width: var(--fill, 100%); }
+
+    /* Assinatura v2 — check que se desenha (stroke-dashoffset), no lugar do carimbo. */
+    .draw-check { @apply shrink-0; width: 26px; height: 26px; }
+    .draw-check circle { fill: var(--q-success-soft); stroke: var(--q-success); stroke-width: 1.5; }
+    .draw-check path {
+        fill: none; stroke: var(--q-success); stroke-width: 2.4;
+        stroke-linecap: round; stroke-linejoin: round;
+        stroke-dasharray: 24; stroke-dashoffset: 24;
+        transition: stroke-dashoffset .45s ease .05s;
     }
-    .stamp-hero.is-animated { animation: stamp-in .45s cubic-bezier(.2,.8,.2,1) both; }
+    .draw-check.is-done path { stroke-dashoffset: 0; }
+    .draw-check.is-done circle { animation: check-pop .3s ease; }
+
+    /* Entrada ao rolar. */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; transition-delay: var(--delay, 0ms); }
+    .reveal.is-visible { opacity: 1; transform: none; }
 }
+
+@keyframes check-pop {
+    0% { transform: scale(.85); }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* Movimento reduzido: tudo vai direto ao estado final estático. */
 @media (prefers-reduced-motion: reduce) {
-    .stamp-hero.is-animated { animation: none; opacity: .95; transform: scale(1) rotate(-12deg); }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .month-bar .fill { transition: none !important; }
+    .draw-check path { stroke-dashoffset: 0 !important; transition: none !important; }
 }

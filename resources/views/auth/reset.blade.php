@@ -1,7 +1,5 @@
 @extends('layouts.auth')
 @section('title', 'Nova senha')
-@section('band', 'Quitado')
-@section('aside-note', 'Escolha uma senha nova. O link usado deixa de funcionar.')
 @section('content')
     <h1 class="text-3xl font-bold tracking-tight">Criar nova senha</h1>
     <p class="mt-2 text-muted-foreground">Mínimo de 8 caracteres, com letras e números.</p>

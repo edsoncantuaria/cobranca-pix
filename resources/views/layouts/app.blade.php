@@ -18,12 +18,12 @@
 <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card px-4 py-6 lg:flex" aria-label="Menu principal">
     <a href="{{ route('charges.index') }}" class="flex items-center gap-3 px-2">
         <img src="/brand/mark-light.svg" alt="" class="size-9" width="36" height="36">
-        <span class="leading-tight"><span class="block text-xl font-bold tracking-tight">Quita</span><span class="block text-xs text-muted-foreground">{{ auth()->user()->merchant_name }}</span></span>
+        <span class="leading-tight"><span class="block font-display text-xl font-bold tracking-tight">Quita</span><span class="block text-xs text-muted-foreground">{{ auth()->user()->merchant_name }}</span></span>
     </a>
     <nav class="mt-8 flex flex-col gap-1">
         @foreach ($nav as [$route, $label, $icon, $pattern])
             <a href="{{ route($route) }}" @if (request()->is($pattern)) aria-current="page" @endif
-               class="flex h-11 items-center gap-3 rounded-md border-l-2 px-3 text-[15px] font-medium {{ request()->is($pattern) ? 'border-foreground bg-muted font-semibold' : 'border-transparent text-muted-foreground hover:bg-muted' }}">
+               class="flex h-11 items-center gap-3 rounded-md px-3 text-[15px] font-medium {{ request()->is($pattern) ? 'bg-success-soft font-semibold text-success' : 'text-muted-foreground hover:bg-muted' }}">
                 @include('partials.icon', ['name' => $icon]) {{ $label }}
             </a>
         @endforeach
@@ -37,8 +37,8 @@
 </aside>
 
 <header class="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
-    <a href="{{ route('charges.index') }}" class="flex items-center gap-2"><img src="/brand/mark-light.svg" alt="" class="size-8" width="32" height="32"><span class="text-lg font-bold tracking-tight">Quita</span></a>
-    <span class="rounded-sm bg-amber px-2 py-0.5 font-mono text-[11px] font-bold text-amber-foreground">DEMO</span>
+    <a href="{{ route('charges.index') }}" class="flex items-center gap-2"><img src="/brand/mark-light.svg" alt="" class="size-8" width="32" height="32"><span class="font-display text-lg font-bold tracking-tight">Quita</span></a>
+    <span class="rounded-pill bg-success-soft px-2.5 py-0.5 font-mono text-[11px] font-bold text-success">DEMO</span>
 </header>
 
 <main id="conteudo" class="mx-auto max-w-6xl px-4 pb-28 pt-6 lg:px-10 lg:pb-12 lg:pt-10">
@@ -52,7 +52,7 @@
 <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card lg:hidden" aria-label="Menu principal">
     @foreach ($nav as [$route, $label, $icon, $pattern])
         <a href="{{ route($route) }}" @if (request()->is($pattern)) aria-current="page" @endif
-           class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] {{ request()->is($pattern) ? 'font-bold text-foreground' : 'text-muted-foreground' }}">
+           class="flex flex-col items-center gap-0.5 py-2.5 text-[11px] {{ request()->is($pattern) ? 'font-bold text-success' : 'text-muted-foreground' }}">
             @include('partials.icon', ['name' => $icon]) {{ $label }}
         </a>
     @endforeach

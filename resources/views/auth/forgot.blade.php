@@ -1,7 +1,5 @@
 @extends('layouts.auth')
 @section('title', 'Recuperar acesso')
-@section('band', 'Segunda via')
-@section('aside-note', 'Esqueceu a senha? A segunda via chega por e-mail, com link de uso único.')
 @section('content')
     <h1 class="text-3xl font-bold tracking-tight">Segunda via da senha</h1>
     <p class="mt-2 text-muted-foreground">Informe o e-mail da conta. Enviamos um link para criar uma nova senha.</p>

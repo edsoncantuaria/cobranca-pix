@@ -9,8 +9,8 @@
 <div class="mt-4">@include('partials.demo-notice')</div>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-    <section aria-labelledby="receb" class="overflow-hidden rounded-md border border-border bg-card">
-        <div class="flex items-center justify-between border-b border-dashed border-input px-5 py-4"><h2 id="receb" class="text-xl font-bold">Recebimentos a conferir</h2><span class="font-mono text-xs text-muted-foreground">{{ $events->count() }} eventos</span></div>
+    <section aria-labelledby="receb" class="ficha overflow-hidden">
+        <div class="flex items-center justify-between border-b border-border px-5 py-4"><h2 id="receb" class="text-xl font-bold">Recebimentos a conferir</h2><span class="font-mono text-xs text-muted-foreground">{{ $events->count() }} eventos</span></div>
         @forelse ($events as $e)
             @php $ok = in_array($e->result, ['casou', 'aceito']); $warn = $e->result === 'valor_diferente'; @endphp
             <div class="border-b border-border px-5 py-4 last:border-0">
@@ -20,7 +20,7 @@
                         <p class="text-sm text-muted-foreground">{{ $e->received_at->format('d/m H:i') }} · {{ $e->payer_name ?: 'Pagador não informado' }} · {{ $e->source === 'webhook' ? 'aviso do banco' : 'simulação' }}</p>
                         <p class="mt-1 break-all font-mono text-xs text-muted-foreground">{{ $e->txid }}</p>
                     </div>
-                    <p class="rounded-sm px-2.5 py-1 text-sm font-semibold {{ $ok ? 'bg-success-soft text-success' : ($warn ? 'bg-amber text-amber-foreground' : 'bg-destructive-soft text-destructive') }}">
+                    <p class="badge {{ $ok ? 'badge-paid' : ($warn ? 'badge-open' : 'badge-expired') }}">
                         {{ $e->resultLabel() }}{{ $e->charge ? ' '.$e->charge->code() : '' }}{{ $warn && $e->charge ? ': esperado '.$e->charge->amount().', recebido '.Money::format($e->amount_cents) : '' }}
                     </p>
                 </div>
@@ -36,19 +36,19 @@
     </section>
 
     <div class="space-y-6">
-        <section aria-labelledby="resumo" class="rounded-md border border-border bg-card">
-            <div class="flex justify-between border-b border-dashed border-input px-5 py-4"><h2 id="resumo" class="text-xl font-bold">Resumo do dia</h2></div>
+        <section aria-labelledby="resumo" class="ficha overflow-hidden">
+            <div class="flex justify-between border-b border-border px-5 py-4"><h2 id="resumo" class="text-xl font-bold">Resumo do dia</h2></div>
             <dl class="space-y-2 px-5 py-4 text-sm">
                 <div class="flex justify-between"><dt class="text-muted-foreground">Esperado nas cobranças pagas</dt><dd class="font-semibold">{{ Money::format($expected) }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted-foreground">Total recebido hoje</dt><dd class="font-semibold">{{ Money::format($received) }}</dd></div>
             </dl>
-            <div class="border-t border-dashed border-input px-5 py-4">
+            <div class="border-t border-border px-5 py-4">
                 <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Diferença</p>
                 <p class="money text-4xl {{ $diff === 0 ? 'text-success' : '' }}">{{ ($diff > 0 ? '+ ' : ($diff < 0 ? '- ' : '')).Money::format(abs($diff)) }}</p>
                 <p class="mt-1 text-sm text-muted-foreground">{{ $pendingCount }} {{ $pendingCount === 1 ? 'recebimento pede' : 'recebimentos pedem' }} atenção.</p>
             </div>
         </section>
-        <section aria-labelledby="hook" class="rounded-md border border-border bg-card p-5">
+        <section aria-labelledby="hook" class="ficha p-5">
             <h2 id="hook" class="font-bold">Aviso de pagamento (webhook)</h2>
             <p class="mt-2 text-sm text-muted-foreground">Seu emissor envia <code class="font-mono text-xs">POST</code> assinado para este endereço. Detalhes e segredo em Configurações.</p>
             <p class="mt-2 break-all rounded-md border border-border bg-background p-2 font-mono text-xs">{{ $webhookUrl }}</p>
