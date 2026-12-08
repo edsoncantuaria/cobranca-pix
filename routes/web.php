@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/cobrancas/{charge}', [ChargeController::class, 'show'])->name('charges.show');
     Route::delete('/cobrancas/{charge}', [ChargeController::class, 'destroy'])->name('charges.destroy');
     Route::post('/cobrancas/{charge}/simular', [ChargeController::class, 'simulate'])->name('charges.simulate');
+    Route::post('/cobrancas/{charge}/parcelas/{number}/simular', [ChargeController::class, 'simulateInstallment'])->whereNumber('number')->name('charges.installment.simulate');
     Route::post('/cobrancas/{charge}/duplicar', [ChargeController::class, 'duplicate'])->name('charges.duplicate');
 
     Route::get('/conferencia', [ReconciliationController::class, 'index'])->name('reconciliation.index');
@@ -53,8 +54,14 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/p/{token}', [PublicChargeController::class, 'show'])->name('public.ficha');
+Route::post('/p/{token}/parcial', [PublicChargeController::class, 'createPartial'])->name('public.parcial')->middleware('throttle:30,1');
+Route::post('/p/{token}/simular', [PublicChargeController::class, 'simulate'])->name('public.simular')->middleware('throttle:30,1');
 Route::get('/p/{token}/recibo', [PublicChargeController::class, 'receipt'])->name('public.recibo');
 Route::get('/p/{token}/recibo.pdf', [PublicChargeController::class, 'pdf'])->name('public.recibo.pdf');
+Route::get('/p/{token}/parcela/{number}/recibo', [PublicChargeController::class, 'installmentReceipt'])->whereNumber('number')->name('public.installment.recibo');
+Route::get('/p/{token}/parcela/{number}/recibo.pdf', [PublicChargeController::class, 'installmentPdf'])->whereNumber('number')->name('public.installment.recibo.pdf');
+Route::get('/p/{token}/pagamento/{paymentToken}/recibo', [PublicChargeController::class, 'paymentReceipt'])->name('public.payment.recibo');
+Route::get('/p/{token}/pagamento/{paymentToken}/recibo.pdf', [PublicChargeController::class, 'paymentPdf'])->name('public.payment.recibo.pdf');
 
 Route::post('/webhooks/pix/{token}', [WebhookController::class, 'pix'])->name('webhooks.pix')->middleware('throttle:120,1');
 Route::post('/demo/pago', DemoPaymentController::class)->name('demo.pago')->middleware('throttle:60,1');

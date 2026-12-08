@@ -127,6 +127,42 @@ async function run() {
   }
   await snap(page, 'recibo');
 
+  // parcelado: ficha do dono, ficha pública, parcial e recibo por parcela
+  await page.goto(base + '/cobrancas/nova', { waitUntil: 'networkidle' });
+  await page.getByLabel('Valor da cobrança').fill('300,00');
+  await page.getByRole('button', { name: 'Parcelado' }).click();
+  await page.getByLabel('Número de parcelas').selectOption('3');
+  await page.getByLabel('Descrição').fill('Projeto de identidade visual');
+  await page.getByLabel('Nome do pagador').fill('Beatriz Rocha');
+  await page.waitForTimeout(300);
+  await snap(page, 'nova-cobranca-parcelada');
+  await page.getByRole('button', { name: 'Gerar ficha' }).click();
+  await page.waitForURL(/\/cobrancas\/\d+/);
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  const whats = await page.getByRole('link', { name: 'Compartilhar por WhatsApp' }).getAttribute('href');
+  const publicPath = decodeURIComponent(whats ?? '').match(/\/p\/[A-Za-z0-9]+/)?.[0];
+  if (!publicPath) throw new Error('Link público da cobrança parcelada não encontrado');
+  await snap(page, 'ficha-parcelada');
+
+  await page.goto(base + publicPath, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /Simular pagamento deste QR/ }).click();
+  await page.waitForLoadState('networkidle');
+  await page.goto(`${base}${publicPath}?parcela=2`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /Pagar parte/ }).click();
+  await page.getByRole('button', { name: /Metade/ }).click();
+  await page.getByRole('button', { name: 'Gerar QR para este valor' }).click();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  await snap(page, 'ficha-publica-parcial');
+  await page.getByRole('button', { name: /Simular pagamento deste QR/ }).click();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  await snap(page, 'ficha-publica-parcelas');
+
+  await page.goto(`${base}${publicPath}/parcela/1/recibo`, { waitUntil: 'networkidle' });
+  await snap(page, 'recibo-parcela');
+
   // mobile
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + '/', { waitUntil: 'networkidle' });

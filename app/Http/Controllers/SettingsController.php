@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PixKey;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -27,8 +29,25 @@ class SettingsController extends Controller
         $data = $request->validate([
             'merchant_name' => ['required', 'string', 'max:25'],
             'merchant_city' => ['required', 'string', 'max:15'],
+            'pix_key' => ['nullable', 'string', 'max:77'],
         ]);
-        $request->user()->update($data);
+
+        $rawKey = trim((string) ($data['pix_key'] ?? ''));
+        $normalizedKey = null;
+        if ($rawKey !== '') {
+            $normalizedKey = PixKey::normalize($rawKey);
+            if ($normalizedKey === null) {
+                throw ValidationException::withMessages([
+                    'pix_key' => 'Chave Pix inválida. Use CPF, CNPJ, e-mail, telefone (+55...) ou chave aleatória.',
+                ]);
+            }
+        }
+
+        $request->user()->update([
+            'merchant_name' => trim($data['merchant_name']),
+            'merchant_city' => trim($data['merchant_city']),
+            'pix_key' => $normalizedKey,
+        ]);
 
         return back()->with('toast', 'Dados do recebedor salvos. Valem para as próximas fichas.');
     }

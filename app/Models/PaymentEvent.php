@@ -10,12 +10,17 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $user_id
  * @property int|null $charge_id
+ * @property int|null $installment_id
+ * @property int|null $charge_payment_id
  * @property string $result
  * @property string $source
  * @property int $amount_cents
  * @property Carbon $received_at
+ * @property-read Charge|null $charge
+ * @property-read Installment|null $installment
+ * @property-read ChargePayment|null $chargePayment
  */
-#[Fillable(['user_id', 'charge_id', 'event_id', 'txid', 'amount_cents', 'payer_name', 'received_at', 'source', 'result'])]
+#[Fillable(['user_id', 'charge_id', 'installment_id', 'charge_payment_id', 'event_id', 'txid', 'amount_cents', 'payer_name', 'received_at', 'source', 'result'])]
 class PaymentEvent extends Model
 {
     public const MATCHED = 'casou';
@@ -37,6 +42,18 @@ class PaymentEvent extends Model
     public function charge(): BelongsTo
     {
         return $this->belongsTo(Charge::class);
+    }
+
+    /** @return BelongsTo<Installment, $this> */
+    public function installment(): BelongsTo
+    {
+        return $this->belongsTo(Installment::class);
+    }
+
+    /** @return BelongsTo<ChargePayment, $this> */
+    public function chargePayment(): BelongsTo
+    {
+        return $this->belongsTo(ChargePayment::class);
     }
 
     public function resultLabel(): string

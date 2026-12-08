@@ -52,3 +52,12 @@ A v2 foi prototipada em mockup estático offline (`~/Storage/Projetos/_mockups/q
 "Cobrou. Caiu na conta.", card "Este mês" com barra de simulação rotulada como
 demonstração e passos numerados em linha; KPIs e filtros segmentados nas cobranças;
 recibo limpo sem serrilha nem carimbo.
+
+## Pagamento: parcelas e parcial (sem mudar a identidade)
+Parcelas e "Pagar parte" usam os tokens do Dia claro: verde `#0E6B3C` para pago e
+progresso, pílula de estado com ponto ("Paga", "Parcialmente paga", "Aguardando"),
+cartões raio 16 e mono para datas e valores secundários. "Pago até agora / Falta" é uma
+barra de progresso simples sob o valor. Ajuda curta, de uma linha, junto do campo; cada
+tela tem uma ação principal (escolher a parcela e pagar). Recibo por parcela e
+comprovante parcial reutilizam o recibo limpo existente, com título e (no PDF) carimbo de texto
+("Parcela 1/3", "Parcial").

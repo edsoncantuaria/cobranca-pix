@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Charge;
+use App\Models\ChargePayment;
+use App\Models\User;
 use App\Services\ChargeService;
 use App\Services\Reconciler;
 use App\Support\Money;
@@ -21,6 +23,7 @@ class ChargeController extends Controller
         $user = $request->user();
 
         $charges = $user->charges()
+            ->with('installments')
             ->withStatusNow($filter)
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
                 ->where('payer_name', 'like', "%{$q}%")
@@ -29,8 +32,13 @@ class ChargeController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $sum = fn (string $f) => (int) $user->charges()->withStatusNow($f)->sum('amount_cents');
+        $remainingSum = fn (string $f): int => (int) $user->charges()
+            ->withStatusNow($f)
+            ->selectRaw('COALESCE(SUM(MAX(0, amount_cents - COALESCE(paid_amount_cents, 0))), 0) as total')
+            ->value('total');
         $count = fn (string $f) => $user->charges()->withStatusNow($f)->count();
+
+        $today = Carbon::today();
         $monthStart = Carbon::now()->startOfMonth();
 
         return view('charges.index', [
@@ -38,13 +46,10 @@ class ChargeController extends Controller
             'filter' => $filter,
             'q' => $q,
             'totals' => [
-                'open' => ['cents' => $sum('abertas'), 'count' => $count('abertas')],
-                'overdue' => ['cents' => $sum('vencidas'), 'count' => $count('vencidas')],
-                'paidToday' => [
-                    'cents' => (int) $user->charges()->where('status', Charge::PAID)->where('paid_at', '>=', Carbon::today())->sum('paid_amount_cents'),
-                    'count' => $user->charges()->where('status', Charge::PAID)->where('paid_at', '>=', Carbon::today())->count(),
-                ],
-                'month' => (int) $user->charges()->where('status', Charge::PAID)->where('paid_at', '>=', $monthStart)->sum('paid_amount_cents'),
+                'open' => ['cents' => $remainingSum('abertas'), 'count' => $count('abertas')],
+                'overdue' => ['cents' => $remainingSum('vencidas'), 'count' => $count('vencidas')],
+                'paidToday' => $this->receivedTotalsSince($user, $today),
+                'month' => $this->receivedTotalsSince($user, $monthStart)['cents'],
             ],
         ]);
     }
@@ -62,13 +67,26 @@ class ChargeController extends Controller
             'payer_name' => ['required', 'string', 'max:100'],
             'payer_contact' => ['nullable', 'string', 'max:120'],
             'due_on' => ['required', 'date', 'after_or_equal:today'],
+            'payment_mode' => ['nullable', 'in:avista,parcelado'],
+            'installments_count' => ['nullable', 'integer', 'min:1', 'max:12'],
         ], [
             'due_on.after_or_equal' => 'O vencimento não pode ser anterior a hoje.',
+            'installments_count.min' => 'Informe entre 2 e 12 parcelas.',
+            'installments_count.max' => 'O limite é de 12 parcelas.',
         ]);
 
         $cents = Money::parse($data['amount']);
         if ($cents === null || $cents < 100 || $cents > 99_999_999) {
             throw ValidationException::withMessages(['amount' => 'Informe um valor entre R$ 1,00 e R$ 999.999,99.']);
+        }
+
+        $mode = $data['payment_mode'] ?? 'avista';
+        $installmentsCount = $mode === 'parcelado' ? (int) ($data['installments_count'] ?? 2) : 1;
+        if ($mode === 'parcelado' && ($installmentsCount < 2 || $installmentsCount > 12)) {
+            throw ValidationException::withMessages(['installments_count' => 'Escolha entre 2 e 12 parcelas.']);
+        }
+        if ($installmentsCount > 1 && $cents < $installmentsCount * 100) {
+            throw ValidationException::withMessages(['amount' => 'O valor precisa dar ao menos R$ 1,00 por parcela.']);
         }
 
         $charge = $service->create($request->user(), [
@@ -77,6 +95,7 @@ class ChargeController extends Controller
             'payer_name' => $data['payer_name'],
             'payer_contact' => $data['payer_contact'] ?? null,
             'due_on' => $data['due_on'],
+            'installments_count' => $installmentsCount,
         ]);
 
         return redirect()->route('charges.show', $charge)->with('toast', "Ficha {$charge->code()} gerada.");
@@ -85,14 +104,20 @@ class ChargeController extends Controller
     public function show(Request $request, Charge $charge): View
     {
         $this->authorizeOwner($request, $charge);
+        $charge->load([
+            'user',
+            'events',
+            'installments',
+            'payments' => fn ($q) => $q->where('status', ChargePayment::PAID)->with('installment')->orderByDesc('paid_at')->orderByDesc('id'),
+        ]);
 
-        return view('charges.show', ['charge' => $charge->load('events')]);
+        return view('charges.show', ['charge' => $charge]);
     }
 
     public function destroy(Request $request, Charge $charge): RedirectResponse
     {
         $this->authorizeOwner($request, $charge);
-        if ($charge->status === Charge::PAID) {
+        if ($charge->status === Charge::PAID || $charge->paidCents() > 0) {
             return back()->withErrors(['charge' => 'Cobrança paga não pode ser apagada.']);
         }
         $code = $charge->code();
@@ -107,7 +132,8 @@ class ChargeController extends Controller
         abort_unless(config('quita.demo'), 404);
         $this->authorizeOwner($request, $charge);
 
-        $cents = $request->boolean('diferente') ? max(100, intdiv($charge->amount_cents, 2)) : $charge->amount_cents;
+        $remaining = $charge->remainingCents() ?: $charge->amount_cents;
+        $cents = $request->boolean('diferente') ? max(100, intdiv($remaining, 2)) : $remaining;
         $reconciler->apply($request->user(), [
             'event_id' => 'demo-'.bin2hex(random_bytes(8)),
             'txid' => $charge->txid,
@@ -120,7 +146,29 @@ class ChargeController extends Controller
             : 'Pagamento simulado (demo). Nenhum dinheiro real.');
     }
 
-    /** Nova ficha com os mesmos dados (valor, descrição, pagador), vencendo em 7 dias. */
+    /** Simula pagamento de uma parcela específica (demo). */
+    public function simulateInstallment(Request $request, Charge $charge, int $number, Reconciler $reconciler): RedirectResponse
+    {
+        abort_unless(config('quita.demo'), 404);
+        $this->authorizeOwner($request, $charge);
+
+        $installment = $charge->installments()->where('number', $number)->firstOrFail();
+        $remaining = $installment->remainingCents() ?: $installment->amount_cents;
+        $cents = $request->boolean('diferente') ? max(100, intdiv($remaining, 2)) : $remaining;
+
+        $reconciler->apply($request->user(), [
+            'event_id' => 'demo-'.bin2hex(random_bytes(8)),
+            'txid' => $installment->txid,
+            'amount_cents' => $cents,
+            'payer_name' => $charge->payer_name,
+        ], 'demo');
+
+        return redirect()->route('charges.show', $charge)->with('toast', $request->boolean('diferente')
+            ? "Valor diferente simulado na parcela {$number}. Confira em Conferência."
+            : "Parcela {$number}/{$charge->installments_count} marcada como paga (demo).");
+    }
+
+    /** Nova ficha com os mesmos dados (valor, parcelas, descrição, pagador), vencendo em 7 dias. */
     public function duplicate(Request $request, Charge $charge, ChargeService $service): RedirectResponse
     {
         $this->authorizeOwner($request, $charge);
@@ -130,9 +178,39 @@ class ChargeController extends Controller
             'payer_name' => $charge->payer_name,
             'payer_contact' => $charge->payer_contact,
             'due_on' => Carbon::today()->addDays(7)->toDateString(),
+            'installments_count' => $charge->installments_count,
         ]);
 
         return redirect()->route('charges.show', $copy)->with('toast', "Ficha {$copy->code()} criada a partir de {$charge->code()}, vencendo em 7 dias.");
+    }
+
+    /** @return array{cents:int, count:int} */
+    private function receivedTotalsSince(User $user, Carbon $since): array
+    {
+        $paymentsCents = (int) ChargePayment::query()
+            ->where('status', ChargePayment::PAID)
+            ->where('paid_at', '>=', $since)
+            ->whereHas('charge', fn ($q) => $q->where('user_id', $user->id))
+            ->sum('amount_cents');
+        $paymentsCount = ChargePayment::query()
+            ->where('status', ChargePayment::PAID)
+            ->where('paid_at', '>=', $since)
+            ->whereHas('charge', fn ($q) => $q->where('user_id', $user->id))
+            ->count();
+
+        // Retrocompatibilidade para cobranças marcadas como pagas diretamente sem ChargePayment.
+        $directQuery = $user->charges()
+            ->whereIn('status', [Charge::PAID, Charge::PARTIAL])
+            ->where('paid_at', '>=', $since)
+            ->whereDoesntHave('payments', fn ($q) => $q->where('status', ChargePayment::PAID));
+
+        $directCents = (int) (clone $directQuery)->sum('paid_amount_cents');
+        $directCount = (clone $directQuery)->count();
+
+        return [
+            'cents' => $paymentsCents + $directCents,
+            'count' => $paymentsCount + $directCount,
+        ];
     }
 
     private function authorizeOwner(Request $request, Charge $charge): void

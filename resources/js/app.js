@@ -49,6 +49,8 @@ Alpine.data('newCharge', (init) => ({
     description: init.description || '',
     payer: init.payer || '',
     due: init.due,
+    mode: init.mode || 'avista',
+    installments: Number(init.installments || 3),
     get cents() {
         const raw = String(this.amount).replace(/[^\d,.]/g, '');
         if (!raw) return 0;
@@ -56,8 +58,40 @@ Alpine.data('newCharge', (init) => ({
         const n = Number(norm);
         return Number.isFinite(n) ? Math.round(n * 100) : 0;
     },
+    formatCents(c) {
+        return (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00A0/g, ' ');
+    },
     get money() {
-        return (this.cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/ /g, ' ');
+        return this.formatCents(this.cents);
+    },
+    get installmentList() {
+        if (this.mode !== 'parcelado') return [];
+        const n = Math.max(2, Math.min(12, Number(this.installments) || 2));
+        const base = Math.floor(this.cents / n);
+        const rem = this.cents % n;
+        const [y, m, d] = (this.due || '').split('-').map(Number);
+        const list = [];
+        for (let i = 0; i < n; i++) {
+            let dueText = '';
+            if (y && m && d) {
+                const targetMonth = (m - 1) + i;
+                const dt = new Date(y, targetMonth, 1);
+                const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+                dt.setDate(Math.min(d, lastDay));
+                dueText = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+            }
+            list.push({
+                number: i + 1,
+                cents: base + (i === n - 1 ? rem : 0),
+                due: dueText,
+            });
+        }
+        return list;
+    },
+    get installmentSummary() {
+        const list = this.installmentList;
+        if (!list.length) return '';
+        return `${list.length}x de ${this.formatCents(list[0].cents)}`;
     },
     get dueLabel() {
         if (!this.due) return '';

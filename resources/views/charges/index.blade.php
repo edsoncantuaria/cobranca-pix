@@ -1,7 +1,10 @@
 @extends('layouts.app')
 @section('title', 'Cobranças')
 @section('content')
-@php use App\Support\Money; @endphp
+@php
+    use App\Support\Money;
+    $badgeMap = ['aberta' => 'open', 'parcial' => 'partial', 'paga' => 'paid', 'expirada' => 'expired'];
+@endphp
 <div class="flex items-center justify-between gap-3">
     <h1 class="text-3xl font-bold tracking-tight">Cobranças</h1>
     <a href="{{ route('charges.create') }}" class="btn btn-primary max-lg:hidden">@include('partials.icon', ['name' => 'plus', 'class' => 'size-4']) Nova cobrança</a>
@@ -57,14 +60,27 @@
             </tr></thead>
             <tbody>
             @foreach ($charges as $c)
-                @php $s = $c->statusNow(); @endphp
+                @php
+                    $s = $c->statusNow();
+                    $paidInst = $c->isInstallment() ? $c->installments->where('status', 'paga')->count() : 0;
+                @endphp
                 <tr class="border-b border-border last:border-0 hover:bg-background">
                     <td class="px-4 py-3 font-mono text-xs font-bold">{{ $c->code() }}</td>
                     <td class="px-4 py-3 font-medium">{{ $c->payer_name }}</td>
-                    <td class="px-4 py-3 text-muted-foreground">{{ $c->description }}</td>
-                    <td class="money px-4 py-3 text-right">{{ $c->amount() }}</td>
+                    <td class="px-4 py-3 text-muted-foreground">
+                        {{ $c->description }}
+                        @if ($c->isInstallment())
+                            <span class="ml-1.5 font-mono text-[11px] text-foreground">{{ $paidInst }}/{{ $c->installments_count }}x</span>
+                        @endif
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <span class="money block">{{ $c->amount() }}</span>
+                        @if ($c->paidCents() > 0 && $c->remainingCents() > 0)
+                            <span class="block font-mono text-[11px] text-muted-foreground">Pago {{ Money::format($c->paidCents()) }} · Falta {{ Money::format($c->remainingCents()) }}</span>
+                        @endif
+                    </td>
                     <td class="px-4 py-3">{{ $c->due_on->isToday() ? 'Hoje' : $c->due_on->format('d/m/Y') }}</td>
-                    <td class="px-4 py-3"><span class="badge badge-{{ ['aberta' => 'open', 'paga' => 'paid', 'expirada' => 'expired'][$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span></td>
+                    <td class="px-4 py-3"><span class="badge badge-{{ $badgeMap[$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span></td>
                     <td class="px-4 py-3 text-right"><a href="{{ route('charges.show', $c) }}" class="font-semibold underline underline-offset-4 hover:text-success">Abrir ficha<span class="sr-only"> {{ $c->code() }}</span></a></td>
                 </tr>
             @endforeach
@@ -75,9 +91,12 @@
         @foreach ($charges as $c)
             @php $s = $c->statusNow(); @endphp
             <li><a href="{{ route('charges.show', $c) }}" class="block rounded-lg border border-border bg-card p-4" style="box-shadow: var(--shadow-card)">
-                <span class="flex items-center justify-between gap-2 pb-3"><span class="font-mono text-xs font-bold">{{ $c->code() }}</span><span class="badge badge-{{ ['aberta' => 'open', 'paga' => 'paid', 'expirada' => 'expired'][$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span></span>
+                <span class="flex items-center justify-between gap-2 pb-3"><span class="font-mono text-xs font-bold">{{ $c->code() }}@if ($c->isInstallment()) · {{ $c->installments_count }}x @endif</span><span class="badge badge-{{ $badgeMap[$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span></span>
                 <span class="block border-t border-border pt-3">
                     <span class="money block text-3xl {{ $s === 'paga' ? 'text-success' : ($s === 'expirada' ? 'text-destructive' : '') }}">{{ $c->amount() }}</span>
+                    @if ($c->paidCents() > 0 && $c->remainingCents() > 0)
+                        <span class="mt-1 block font-mono text-xs text-primary">Pago {{ Money::format($c->paidCents()) }} · Falta {{ Money::format($c->remainingCents()) }}</span>
+                    @endif
                     <span class="mt-1 block font-medium">{{ $c->payer_name }} · {{ $c->description }}</span>
                     <span class="mt-1 block font-mono text-xs text-muted-foreground">{{ $s === 'paga' ? 'Pago em '.$c->paid_at?->format('d/m H:i') : ($s === 'expirada' ? 'Venceu em ' : 'Vencimento: ').($s === 'paga' ? '' : ($c->due_on->isToday() ? 'hoje' : $c->due_on->format('d/m/Y'))) }}</span>
                 </span>

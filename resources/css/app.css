@@ -49,6 +49,7 @@
     .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 py-1 text-xs font-bold; }
     .badge .dot { @apply size-[7px] shrink-0 rounded-full bg-current; }
     .badge-open { background: var(--q-waiting-soft); color: var(--q-waiting-text); }
+    .badge-partial { background: var(--q-muted); color: var(--q-primary); }
     .badge-paid { background: var(--q-success-soft); color: var(--q-success); }
     .badge-expired { background: var(--q-destructive-soft); color: var(--q-destructive); }
 

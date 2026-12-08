@@ -19,11 +19,11 @@ Create the charge, show the QR, confirm the amount that arrived matches what you
 </div>
 
 > [!IMPORTANT]
-> **Demo only. No real money.** The QR uses a fictional Pix key (`quita-demo-fixture-0000`). No bank, PSP, or account is contacted. "Payments" only happen through a demo button or a signed webhook you send yourself.
+> **Demo only. No real money.** The QR uses a fictional Pix key (`quita-demo-fixture-0000`) unless you set your own under Settings. No bank, PSP, or account is contacted. "Payments" only happen through a demo button or a signed webhook you send yourself.
 
 ## What it is
 
-Quita is a Laravel app for one-off Pix charges. It generates a charge slip with a static EMV BR Code (CRC16-checked) and a public link for the payer. Incoming payment notices (HMAC-signed webhook or OFX/CSV statement import) are reconciled against the expected amount: matched, amount mismatch (held for your decision), or unknown.
+Quita is a Laravel app for one-off Pix charges, paid in full, per installment (2 to 12) or in part. It generates a charge slip with a static EMV BR Code (CRC16-checked) and a public link for the payer. Each installment and each partial payment gets its own QR and `txid`, a per-installment or per-payment receipt (HTML + PDF), and a visible paid/remaining balance. Incoming payment notices (HMAC-signed webhook or OFX/CSV statement import) are reconciled against the expected amount: matched, amount mismatch (held for your decision), or unknown.
 
 What it is not: not a PSP/bank integration, not Open Finance, not a POS, not recurring billing, not an invoicing/tax tool. Full details in [README.pt-BR.md](README.pt-BR.md).
 
@@ -50,7 +50,7 @@ Open `http://127.0.0.1:8000`. Demo account created by the seed (seed/README only
 
 ## What it validates
 
-Input/business-rule validations covered by automated tests: charge amount (BRL format, min/max), due date (not in past), required fields/lengths, charge state transitions (open→paid/expired, paid is final, idempotent), signed webhook (HMAC+timestamp, invalid/missing signature/token/payload), payment amount vs expected (mismatch held for decision), OFX/CSV import (format, empty, size/line limits, encoding, duplicate import), and owner-scope/IDOR. Full table: [README.pt-BR.md](README.pt-BR.md#o-que-valida).
+Input/business-rule validations covered by automated tests: charge amount (BRL format, min/max), due date (not in past), required fields/lengths, charge state transitions (open→partial→paid/expired, paid is final, idempotent), installment split and per-installment settlement, partial payments accumulating to full, merchant Pix key formats, signed webhook (HMAC+timestamp, invalid/missing signature/token/payload), payment amount vs expected (mismatch held for decision), OFX/CSV import (format, empty, size/line limits, encoding, duplicate import), and owner-scope/IDOR. Full table: [README.pt-BR.md](README.pt-BR.md#o-que-valida).
 
 ## How to test
 
@@ -60,7 +60,7 @@ Same command as CI:
 composer run check
 ```
 
-Runs `pint --test`, `phpstan analyse` (Larastan level 5) and `php artisan test`. Real output (2026-05-13): `Tests: 92 passed (357 assertions)`.
+Runs `pint --test`, `phpstan analyse` (Larastan level 5) and `php artisan test`. Real output (2026-12-08): `Tests: 101 passed (446 assertions)`; 13 Playwright e2e specs.
 
 ## License
 

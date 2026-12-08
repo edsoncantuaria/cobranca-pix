@@ -82,8 +82,9 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await expect(page.getByText('Diferença aceita').first()).toBeVisible();
 
     await page.goto('/cobrancas');
-    await expect(page.getByText('Paga', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Parcialmente paga', { exact: true }).first()).toBeVisible();
     await page.getByRole('link', { name: /Abrir ficha/ }).first().click();
+    await page.getByRole('button', { name: 'Pagar o valor exato' }).click();
     await expect(page.getByText('Quitado').first()).toBeVisible();
 
     // Recibo público

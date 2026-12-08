@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'merchant_name', 'merchant_city', 'webhook_token', 'webhook_secret'])]
+#[Fillable(['name', 'email', 'password', 'merchant_name', 'merchant_city', 'pix_key', 'webhook_token', 'webhook_secret'])]
 #[Hidden(['password', 'remember_token', 'webhook_secret'])]
 class User extends Authenticatable
 {
@@ -48,6 +48,11 @@ class User extends Authenticatable
     public function paymentEvents(): HasMany
     {
         return $this->hasMany(PaymentEvent::class);
+    }
+
+    public function effectivePixKey(): string
+    {
+        return ($this->pix_key !== null && $this->pix_key !== '') ? $this->pix_key : (string) config('quita.pix_key');
     }
 
     public function sendPasswordResetNotification($token): void

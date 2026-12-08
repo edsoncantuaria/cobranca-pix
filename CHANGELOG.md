@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+### Added
+- Parcelamento na criação (2 a 12x): valor dividido em centavos com a sobra na última parcela, vencimentos mensais, `txid`, QR/copia-e-cola e estado próprios por parcela (`installments`).
+- Pagamento parcial na ficha pública ("Pagar parte": metade ou valor livre, mín. R$ 1,00, máx. o que falta) com QR e `txid` próprios; parciais se acumulam e quitam parcela/cobrança pela soma (`charge_payments`).
+- "Pago até agora / Falta" na ficha pública, ficha do dono e lista; estado `parcial` ("Parcialmente paga"); totais da lista usam o acumulado real.
+- Recibo HTML/PDF por parcela (`/p/{token}/parcela/{n}/recibo[.pdf]`) e comprovante por pagamento parcial (`/p/{token}/pagamento/{id}/recibo[.pdf]`); 404 enquanto não pago. Recibo total mantido.
+- Simulação de pagamento por parcela na ficha do dono (demo).
+- Chave Pix do lojista em Configurações (CPF, CNPJ, e-mail, telefone, aleatória) usada nas novas cobranças; sem ela, vale a chave fictícia de demonstração.
+- Seed demo com cobrança parcelada (3x, 1ª paga) e cobrança com pagamento parcial; capturas novas (parcelas, pagar parte, recibo por parcela).
+- Testes PHPUnit novos (101 no total) e e2e `e2e/pagamentos.spec.ts` (13 no total) com axe e overflow em 360/768/1440.
+
+### Changed
+- Aceitar uma diferença de valor na conferência registra baixa parcial e nunca quita a cobrança por valor menor que o devido.
+- Duplicar preserva o parcelamento, com vencimentos novos a partir de +7 dias.
+- Conferência reconhece `txid` de cobrança, parcela e pagamento parcial; idempotência por `event_id` mantida.
+
 ## 0.3.1 (2026-12-05)
 ### Added
 - README.md (EN) + README.pt-BR.md no padrão de vitrine (switcher, quickstart com saída esperada, o que é/não é, tabela "O que valida" mapeada a testes, capturas, decisões).

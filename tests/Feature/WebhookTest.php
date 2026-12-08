@@ -71,8 +71,10 @@ class WebhookTest extends TestCase
 
         $event = PaymentEvent::firstOrFail();
         $this->actingAs($this->user)->post("/conferencia/{$event->id}/aceitar")->assertSessionHas('toast');
-        $this->assertSame(Charge::PAID, $this->charge->fresh()->status);
+        // Valor menor que o total vira baixa parcial, nunca quitação.
+        $this->assertSame(Charge::PARTIAL, $this->charge->fresh()->status);
         $this->assertSame(2000, $this->charge->fresh()->paid_amount_cents);
+        $this->assertSame(500, $this->charge->fresh()->remainingCents());
         $this->assertSame('aceito', $event->fresh()->result);
     }
 

@@ -18,7 +18,7 @@ class ReconciliationController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $events = $user->paymentEvents()->with('charge')->orderByDesc('received_at')->orderByDesc('id')->limit(50)->get();
+        $events = $user->paymentEvents()->with(['charge', 'installment'])->orderByDesc('received_at')->orderByDesc('id')->limit(50)->get();
 
         $todayEvents = $events->filter(fn (PaymentEvent $e) => $e->received_at->isToday());
         $expected = (int) $user->charges()->withStatusNow('pagas')->where('paid_at', '>=', Carbon::today())->sum('amount_cents');
@@ -37,8 +37,16 @@ class ReconciliationController extends Controller
     {
         abort_unless($event->user_id === $request->user()->id, 404);
         $ok = $reconciler->acceptDifference($event);
+        if (! $ok) {
+            return back()->with('toast', 'Este recebimento não pode mais ser aceito.');
+        }
 
-        return back()->with('toast', $ok ? 'Diferença aceita: cobrança marcada como paga.' : 'Este recebimento não pode mais ser aceito.');
+        $charge = $event->charge?->fresh();
+        $msg = $charge !== null && $charge->status === Charge::PAID
+            ? 'Diferença aceita: cobrança quitada.'
+            : 'Diferença aceita como pagamento parcial. Saldo restante atualizado.';
+
+        return back()->with('toast', $msg);
     }
 
     public function received(Request $request): View
@@ -89,7 +97,10 @@ class ReconciliationController extends Controller
     private function paidQuery(Request $request): array
     {
         $period = in_array($request->query('periodo'), ['passado', 'tudo'], true) ? (string) $request->query('periodo') : 'mes';
-        $query = $request->user()->charges()->where('status', Charge::PAID)->orderByDesc('paid_at');
+        $query = $request->user()->charges()
+            ->whereIn('status', [Charge::PAID, Charge::PARTIAL])
+            ->where('paid_amount_cents', '>', 0)
+            ->orderByDesc('paid_at');
         if ($period === 'mes') {
             $query->where('paid_at', '>=', Carbon::now()->startOfMonth());
         } elseif ($period === 'passado') {

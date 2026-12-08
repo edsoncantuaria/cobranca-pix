@@ -20,12 +20,20 @@
                         <p class="text-sm text-muted-foreground">{{ $e->received_at->format('d/m H:i') }} · {{ $e->payer_name ?: 'Pagador não informado' }} · {{ $e->source === 'webhook' ? 'aviso do banco' : 'simulação' }}</p>
                         <p class="mt-1 break-all font-mono text-xs text-muted-foreground">{{ $e->txid }}</p>
                     </div>
+                    @php
+                        $targetRemaining = $e->installment ? $e->installment->remainingCents() : ($e->charge ? $e->charge->remainingCents() : 0);
+                        $targetLabel = $e->charge ? $e->charge->code().($e->installment ? ' · Parcela '.$e->installment->number.'/'.$e->charge->installments_count : '') : '';
+                        $willQuit = $e->amount_cents >= $targetRemaining;
+                    @endphp
                     <p class="badge {{ $ok ? 'badge-paid' : ($warn ? 'badge-open' : 'badge-expired') }}">
-                        {{ $e->resultLabel() }}{{ $e->charge ? ' '.$e->charge->code() : '' }}{{ $warn && $e->charge ? ': esperado '.$e->charge->amount().', recebido '.Money::format($e->amount_cents) : '' }}
+                        {{ $e->resultLabel() }}{{ $targetLabel !== '' ? ' '.$targetLabel : '' }}{{ $warn && $e->charge ? ': esperado '.Money::format($e->installment ? $e->installment->amount_cents : $e->charge->amount_cents).', recebido '.Money::format($e->amount_cents) : '' }}
                     </p>
                 </div>
-                @if ($warn && $e->charge && $e->charge->status !== 'paga')
-                    <form method="POST" action="{{ route('reconciliation.accept', $e) }}" class="mt-3" data-confirm="Aceitar {{ Money::format($e->amount_cents) }} como pagamento de {{ $e->charge->code() }}?" data-confirm-text="O valor esperado era {{ $e->charge->amount() }}. A cobrança será marcada como paga com o valor recebido." data-confirm-label="Aceitar diferença">@csrf
+                @if ($warn && $e->charge && $e->charge->status !== 'paga' && (! $e->installment || $e->installment->status !== 'paga'))
+                    <form method="POST" action="{{ route('reconciliation.accept', $e) }}" class="mt-3"
+                          data-confirm="Aceitar {{ Money::format($e->amount_cents) }} em {{ $targetLabel }}?"
+                          data-confirm-text="{{ $willQuit ? 'O valor atinge o saldo restante e quita a cobrança.' : 'Como o valor é menor que o restante ('.Money::format($targetRemaining).'), será registrado como pagamento parcial.' }}"
+                          data-confirm-label="Aceitar diferença">@csrf
                         <button class="btn btn-outline h-10">Aceitar diferença</button>
                     </form>
                 @endif

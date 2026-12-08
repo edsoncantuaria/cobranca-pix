@@ -41,8 +41,12 @@
                         <span class="font-mono text-xs text-muted-foreground">{{ $c->paid_at->format('H:i') }}</span>
                         <span class="money w-28 text-right text-xl text-success">{{ Money::format((int) $c->paid_amount_cents) }}</span>
                         <span class="flex gap-1.5">
-                            <a href="{{ route('public.recibo', $c->public_token) }}" target="_blank" rel="noopener" class="btn btn-outline h-9 px-3">Recibo<span class="sr-only"> de {{ $c->code() }}</span></a>
-                            <a href="{{ route('public.recibo.pdf', $c->public_token) }}" class="btn btn-outline h-9 px-3">PDF<span class="sr-only"> de {{ $c->code() }}</span></a>
+                            @if ($c->status === 'paga')
+                                <a href="{{ route('public.recibo', $c->public_token) }}" target="_blank" rel="noopener" class="btn btn-outline h-9 px-3">Recibo<span class="sr-only"> de {{ $c->code() }}</span></a>
+                                <a href="{{ route('public.recibo.pdf', $c->public_token) }}" class="btn btn-outline h-9 px-3">PDF<span class="sr-only"> de {{ $c->code() }}</span></a>
+                            @else
+                                <a href="{{ route('charges.show', $c) }}" class="btn btn-outline h-9 px-3">Parcial · ver ficha</a>
+                            @endif
                         </span>
                     </li>
                 @endforeach

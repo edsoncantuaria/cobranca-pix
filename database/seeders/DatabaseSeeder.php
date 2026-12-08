@@ -46,6 +46,35 @@ class DatabaseSeeder extends Seeder
         $reconciler->apply($user, ['event_id' => 'seed-2', 'txid' => $made[4]->txid, 'amount_cents' => 20000, 'payer_name' => 'Padaria Central'], 'webhook');
         $reconciler->apply($user, ['event_id' => 'seed-3', 'txid' => 'QUITADESCONHECIDO0000001', 'amount_cents' => 7000, 'payer_name' => 'Pagador sem cobrança'], 'webhook');
 
+        // Cobrança parcelada em 3x com a 1ª parcela já quitada.
+        $parcelada = $charges->create($user, [
+            'amount_cents' => 90000,
+            'description' => 'Projeto de marca completa',
+            'payer_name' => 'Fernanda Lima',
+            'due_on' => now()->addDays(5)->toDateString(),
+            'installments_count' => 3,
+        ]);
+        $primeira = $parcelada->installments()->where('number', 1)->firstOrFail();
+        $reconciler->apply($user, ['event_id' => 'seed-4', 'txid' => $primeira->txid, 'amount_cents' => $primeira->amount_cents, 'payer_name' => 'Fernanda Lima'], 'webhook');
+
+        // Cobrança à vista com pagamento parcial já registrado (R$ 150,00 de R$ 400,00).
+        $parcial = $charges->create($user, [
+            'amount_cents' => 40000,
+            'description' => 'Revisão de site institucional',
+            'payer_name' => 'Oficina Sul',
+            'due_on' => now()->addDays(12)->toDateString(),
+        ]);
+        $qrParcial = $charges->createPartialPayment($parcial, 15000);
+        $reconciler->apply($user, ['event_id' => 'seed-5', 'txid' => $qrParcial->txid, 'amount_cents' => 15000, 'payer_name' => 'Oficina Sul'], 'webhook');
+
+        // Última cobrança aberta simples no topo da lista para demonstração rápida.
+        $charges->create($user, [
+            'amount_cents' => 19000,
+            'description' => 'Acompanhamento mensal',
+            'payer_name' => 'Lucas Almeida',
+            'due_on' => now()->addDays(9)->toDateString(),
+        ]);
+
         Charge::query()->where('status', Charge::OPEN)->whereDate('due_on', '<', now()->toDateString())->each(fn (Charge $c) => $c->expire());
     }
 }
