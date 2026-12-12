@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+### Rebrand: Quita passa a se chamar Nulva
+- Nome, logo, favicon, ícones PWA, imagem OG, landing, telas, e-mails, recibo PDF e documentação.
+- Identidade "Campo Pix": campo verde `#0E7A5F`, ficha clara por cima, carimbo "Quitado" e estados com ícone e rótulo (`docs/identidade.md`).
+- Código exibido das cobranças passa de `QT-0001` para `NV-0001` (calculado a partir de `seq`; não há migration).
+- Identificadores renomeados: `config/nulva.php`, `NULVA_DEMO_TOKEN`, prefixo de `txid` e conta demo `demo@nulva.example`. Instalação existente precisa atualizar o `.env`; `txid` já gravado continua valendo.
+
 ### Added
 - Parcelamento na criação (2 a 12x): valor dividido em centavos com a sobra na última parcela, vencimentos mensais, `txid`, QR/copia-e-cola e estado próprios por parcela (`installments`).
 - Pagamento parcial na ficha pública ("Pagar parte": metade ou valor livre, mín. R$ 1,00, máx. o que falta) com QR e `txid` próprios; parciais se acumulam e quitam parcela/cobrança pela soma (`charge_payments`).

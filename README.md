@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="public/brand/mark-light.svg" alt="Nulva mark: a payment slip with an amber band and a green check" width="160">
+<img src="public/brand/mark-light.svg" alt="Nulva mark: a payment slip with a stamped check on a Pix-green square" width="160">
 
 # Nulva
 
@@ -14,7 +14,7 @@ Create the charge, show the QR, confirm the amount that arrived matches what you
 **Language:** English · [Português](README.pt-BR.md)
 
 [![CI](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-0A1628.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0E7A5F.svg)](LICENSE)
 
 </div>
 

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="public/brand/mark-light.svg" alt="Marca do Nulva: ficha de cobrança com faixa âmbar e visto verde" width="160">
+<img src="public/brand/mark-light.svg" alt="Marca do Nulva: ficha de cobrança com visto carimbado sobre quadrado verde-Pix" width="160">
 
 # Nulva
 
@@ -14,7 +14,7 @@ Gere a ficha, mostre o QR, confira se o valor que chegou é o valor que você pe
 **Idioma:** [English](README.md) · Português
 
 [![CI](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml)
-[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-0A1628.svg)](LICENSE)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-0E7A5F.svg)](LICENSE)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20.svg)](https://laravel.com)
 
 </div>

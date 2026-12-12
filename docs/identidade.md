@@ -1,63 +1,59 @@
-# Identidade: Dia claro
+# Identidade: Campo Pix
 
-Produto de cobrança Pix. A ideia da v2 é **clareza**: fundo quase branco, muito respiro,
-cartões limpos e o verde profundo aparecendo só onde há ação ou confirmação. O único
-motivo visual é a **linha do mês**: a barra de progresso do recebido no mês e o check
-que se desenha (stroke-dashoffset) quando um pagamento confirma — no lugar do carimbo.
-
-## Por que não repete os outros produtos
-| Produto | Identidade | Quita |
-|---|---|---|
-| POS | papel térmico, tinta e terracota, IBM Plex | claro + verde, Inter + Space Grotesk |
-| Brio | creme/tinta editorial, serifa de display | não reaproveita (referência só de acabamento) |
-| AestheticFlow | branco e rosa | sem rosa |
-| edsondev | Instrument Sans e verde | sem Instrument Sans |
-| Comandê | turquesa `#0B6166` | proibido no Quita |
+Produto de cobrança Pix. O verde-Pix saturado `#0E7A5F`, chapado, é o **campo**: fundo da
+landing, do login e das páginas públicas, menu e cabeçalho do app. Por cima dele fica a
+**ficha** de cobrança, clara e sóbria, com régua escura no topo. Picote separa os campos da
+ficha e o carimbo marca o que foi quitado.
 
 ## Tokens (`design/tokens.json` → `npm run tokens`)
-Fundo `#FCFCF8`, cartão `#FFFFFF`, tinta `#1A1D21`, secundário `#5A6472`, borda de cartão
-`#E7E5DC`, borda de campo `#C9C6BB`, faixa neutra `#F1EFE8`, verde profundo `#0E6B3C`
-(ação, "pago", check; hover `#0A5530`), verde suave `#E6F4EB` (selos e notas),
-aguardando `#8A6D00` sobre `#FFF6DB` (só em pílulas), vencido `#B42318` sobre `#FDECEA`.
-Formas: cartão raio 16, campo raio 12, botão raio 10, pílula raio 999. Sombra suave.
-12 pares verificados em WCAG AA pelo script (falha a build se algum cair abaixo de 4,5:1).
-Somente tema claro.
+
+| Uso | Token | Valor |
+|---|---|---|
+| Campo | `background` | `#0E7A5F` |
+| Menu, cabeçalho, barra inferior | `field-deep` | `#0A5C47` |
+| Texto sobre o campo | `field-ink` / `field-muted` | `#FFFFFF` / `#E6F6EE` |
+| Folha das telas internas | `sheet` | `#F3F2E9` |
+| Ficha | `card` | `#FFFFFF` |
+| Texto | `foreground` / `muted-foreground` | `#12251E` / `#46594F` |
+| Bordas | `border` / `input` | `#CFD3C6` / `#74847A` |
+| Quitado | `success` / `success-soft` | `#0A4A3A` / `#DCEEE5` |
+| Pendente | `waiting-text` / `waiting-line` / `waiting-soft` | `#7A4300` / `#B26A00` / `#FBF0D9` |
+| Vencido | `destructive` / `destructive-soft` | `#A1241D` / `#F8E1DD` |
+
+Raios: 6, 8 e 10 px (pílula só na barra de progresso). O script confere os pares de texto em
+4,5:1 e bordas de campo e traço do pendente em 3:1; a build falha se algum cair.
+O PDF do recibo (`resources/views/pdf/recibo.blade.php`) repete os valores porque o dompdf
+não lê variáveis CSS. Somente tema claro.
+
+## Estados (sempre ícone + rótulo)
+
+| Estado | Forma |
+|---|---|
+| Quitado / paga | selo cheio verde-escuro com visto |
+| Aguardando | ficha vazada, traço tracejado âmbar, relógio |
+| Parcialmente paga | contorno verde, círculo meio preenchido |
+| Vencida | selo vermelho riscado, xis |
+| Sem cobrança correspondente (conferência) | contorno vermelho, exclamação, sem risco |
 
 ## Tipografia
-- **Space Grotesk** (display): títulos, valores grandes, marca (`@fontsource/space-grotesk`).
-- **Inter** (corpo e UI): `@fontsource/inter`.
-- **JetBrains Mono**: códigos QT, txid, eyebrows e rótulos pequenos (`@fontsource/jetbrains-mono`).
-
-## Nome
-"Quita" lê igual em português (quitar uma dívida) e em inglês (soa como "quit-a"), sem sentido negativo; marca curta e sem colisão com o vocabulário Pix.
+- **Space Grotesk** (display): títulos, valores e marca.
+- **Inter** (corpo e UI).
+- **JetBrains Mono**: códigos `NV-`, `txid` e rótulos curtos.
 
 ## Logo
-Quadrado arredondado verde `#0E6B3C` com check branco. Variantes clara, escura e mono,
-favicon, ícones PWA (192, 512, maskable), apple-touch e imagem OG, gerados por
-`npm run logo` (`scripts/gen-logo.mjs`). Não usa o logotipo oficial do Pix nem de bancos.
+Ficha com picote e visto carimbado sobre quadrado verde. Variantes clara, escura e mono,
+favicon, ícones PWA (192, 512, maskable), apple-touch e OG, gerados por `npm run logo`
+(`scripts/gen-logo.mjs`). Não usa o logotipo oficial do Pix nem de bancos.
 
-## O que mudou da v1 ("Ficha Marinho e Âmbar")
-Removido do produto: marinho `#0A1628` como cor dominante, âmbar `#FFCD00` como
-preenchimento grande, ficha com faixa colorida no topo, picote tracejado, carimbo
-"Quitado" girado, moeda que cai, sombra dura `10px 10px 0`, fontes Outfit e Space Mono,
-painel lateral marinho do login, bloco marinho no `pre` de webhook.
-Entrou no lugar: fundo claro com respiro, pílula de estado com ponto, check que se
-desenha, barra do mês que enche com count-up, cartões raio 16 com sombra suave,
-nota de demonstração em verde suave. O QR continua real (BR Code com CRC no servidor);
-a grade ilustrativa do mockup nunca entrou no app.
+## Movimento
+Uma assinatura: o carimbo "Quitado" encosta na ficha (só `transform` e `opacity`, sem
+quique). Na landing ele é aplicado quando a ficha chega ao fim; no app, quando a tela mostra
+um pagamento confirmado. Com `prefers-reduced-motion`, o estado final aparece parado.
 
-## Direção aprovada
-A v2 foi prototipada em mockup estático offline (`~/Storage/Projetos/_mockups/quita/mockup-v2/`,
-"mockup v2 Dia claro") e aprovada pelo Edson antes de entrar no app. Landing com hero
-"Cobrou. Caiu na conta.", card "Este mês" com barra de simulação rotulada como
-demonstração e passos numerados em linha; KPIs e filtros segmentados nas cobranças;
-recibo limpo sem serrilha nem carimbo.
+## Landing
+A própria ficha é a peça central: emitir, QR, conferir e dar baixa são campos separados por
+picote. Recursos em lista ligada a testes, limites, piloto e FAQ.
 
-## Pagamento: parcelas e parcial (sem mudar a identidade)
-Parcelas e "Pagar parte" usam os tokens do Dia claro: verde `#0E6B3C` para pago e
-progresso, pílula de estado com ponto ("Paga", "Parcialmente paga", "Aguardando"),
-cartões raio 16 e mono para datas e valores secundários. "Pago até agora / Falta" é uma
-barra de progresso simples sob o valor. Ajuda curta, de uma linha, junto do campo; cada
-tela tem uma ação principal (escolher a parcela e pagar). Recibo por parcela e
-comprovante parcial reutilizam o recibo limpo existente, com título e (no PDF) carimbo de texto
-("Parcela 1/3", "Parcial").
+## Nome
+**Nulva** substitui o nome anterior (ver `CHANGELOG.md`). É o nome usado em todas as
+superfícies, em português e inglês.
