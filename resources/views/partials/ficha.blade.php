@@ -44,42 +44,39 @@
     $halfCents = max(100, intdiv($maxPartialCents, 2));
 @endphp
 <article class="ficha p-6 sm:p-7" aria-label="Ficha de cobrança {{ $charge->code() }}">
-    <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-            <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $qrLabel }}</p>
-            <p class="money mt-1 text-5xl">{{ $now === 'paga' && $selectedInstallment === null ? Money::format($charge->paidCents()) : Money::format($qrAmountCents) }}</p>
-            @if ($qrContext)
-                <p class="mt-1 font-mono text-xs text-primary">{{ $qrContext }}</p>
-            @endif
-            <p class="mt-2 text-lg">{{ $charge->description }}</p>
-            <p class="text-sm text-muted-foreground">
-                {{ $charge->payer_name }}
-                @if ($charge->isInstallment())
-                    · {{ $charge->installments_count }}x (total {{ $charge->amount() }})
-                @else
-                    · vence {{ $charge->due_on->format('d/m/Y') }}
-                @endif
-            </p>
-        </div>
-        <span class="badge {{ $badgeClass }} mt-1"><span class="dot" aria-hidden="true"></span>{{ $charge->statusLabel() }}</span>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ $qrLabel }}</p>
+        <span class="badge {{ $badgeClass }}"><span class="dot" aria-hidden="true"></span>{{ $charge->statusLabel() }}</span>
     </div>
+    <p class="money mt-2 whitespace-nowrap text-5xl">{{ $now === 'paga' && $selectedInstallment === null ? Money::format($charge->paidCents()) : Money::format($qrAmountCents) }}</p>
+    @if ($qrContext)
+        <p class="mt-1 font-mono text-xs text-primary">{{ $qrContext }}</p>
+    @endif
+    <p class="mt-2 text-lg">{{ $charge->description }}</p>
+    <p class="text-sm text-muted-foreground">
+        {{ $charge->payer_name }}
+        @if ($charge->isInstallment())
+            · {{ $charge->installments_count }}x (total {{ $charge->amount() }})
+        @else
+            · vence {{ $charge->due_on->format('d/m/Y') }}
+        @endif
+    </p>
 
     @if ($charge->paidCents() > 0 && $charge->remainingCents() > 0)
-        <div class="mt-4 rounded-md border border-border bg-background p-3.5">
+        <div class="mt-4 rounded-md border border-border bg-sheet p-3.5">
             <div class="flex items-center justify-between gap-2 text-xs font-semibold">
                 <span class="text-success">Pago {{ Money::format($charge->paidCents()) }} de {{ $charge->amount() }}</span>
                 <span class="font-mono text-muted-foreground">Falta {{ Money::format($charge->remainingCents()) }}</span>
             </div>
-            <div class="month-bar is-filled mt-2" style="--fill: {{ $charge->progressPercent() }}%" aria-hidden="true">
+            <div class="progress mt-2" style="--fill: {{ $charge->progressPercent() }}%" aria-hidden="true">
                 <div class="track"><div class="fill"></div></div>
             </div>
         </div>
     @endif
 
     @if ($targetPaid)
-        <div class="mt-6 flex items-center justify-center gap-3 rounded-md bg-success-soft px-4 py-3.5" role="status">
-            <svg class="draw-check" style="width: 30px; height: 30px" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.5l3.2 3.2L18.5 9"/></svg>
-            <span class="text-xl font-bold text-success">{{ $selectedInstallment !== null && $now !== 'paga' ? 'Parcela quitada' : 'Quitado' }}</span>
+        <div class="mt-6 flex justify-center py-2" role="status">
+            <span class="stamp stamp-in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 8.6l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ $selectedInstallment !== null && $now !== 'paga' ? 'Parcela quitada' : 'Quitado' }}</span>
         </div>
         @if ($selectedInstallment !== null && $selectedInstallment->status === 'paga')
             <div class="mt-4 flex flex-wrap gap-2">
@@ -99,7 +96,7 @@
         </div>
         <div class="mt-5" x-data="copyCode(@js($qrPayload))">
             <p class="label">Código copia-e-cola</p>
-            <p class="break-all rounded-md border border-border bg-background p-3 font-mono text-xs leading-relaxed" id="payload-{{ $charge->id }}">{{ $qrPayload }}</p>
+            <p class="break-all rounded-md border border-border bg-sheet p-3 font-mono text-xs leading-relaxed" id="payload-{{ $charge->id }}">{{ $qrPayload }}</p>
             <button type="button" @click="copy()" class="btn btn-primary mt-3 w-full">
                 @include('partials.icon', ['name' => 'copy', 'class' => 'size-4'])
                 <span x-text="done ? 'Código copiado' : 'Copiar código'">Copiar código</span>
@@ -130,7 +127,7 @@
                         <input type="hidden" name="installment_number" value="{{ $selectedInstallment->number }}">
                     @endif
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-outline h-9 rounded-pill px-3 text-xs" @click="value = @js(number_format($halfCents / 100, 2, ',', '.'))">Metade ({{ Money::format($halfCents) }})</button>
+                        <button type="button" class="btn btn-outline h-11 rounded-sm px-3 text-xs" @click="value = @js(number_format($halfCents / 100, 2, ',', '.'))">Metade ({{ Money::format($halfCents) }})</button>
                     </div>
                     <div>
                         <label for="partial-amount" class="label">Valor parcial (R$)</label>

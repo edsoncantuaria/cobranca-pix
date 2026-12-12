@@ -5,19 +5,19 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-3xl font-bold tracking-tight">Recebidos</h1>
     <div class="flex flex-wrap items-center gap-2">
-        <nav aria-label="Período" class="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-pill bg-muted p-1">
+        <nav aria-label="Período" class="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-sm bg-muted p-1">
             @foreach (['mes' => 'Este mês', 'passado' => 'Mês passado', 'tudo' => 'Tudo'] as $key => $label)
-                <a href="{{ route('received', ['periodo' => $key]) }}" @if ($period === $key) aria-current="page" @endif class="shrink-0 rounded-pill px-3.5 py-2 text-sm font-semibold {{ $period === $key ? 'bg-card text-foreground [box-shadow:var(--shadow-card)]' : 'text-muted-foreground hover:text-foreground' }}">{{ $label }}</a>
+                <a href="{{ route('received', ['periodo' => $key]) }}" @if ($period === $key) aria-current="page" @endif class="inline-flex min-h-11 shrink-0 items-center rounded-sm px-3.5 text-sm font-semibold {{ $period === $key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground' }}">{{ $label }}</a>
             @endforeach
         </nav>
         <a href="{{ route('received.csv', ['periodo' => $period]) }}" class="btn btn-outline h-11">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Exportar CSV</a>
     </div>
 </div>
 
-<dl class="mt-6 grid gap-3 sm:grid-cols-3">
-    <div class="rounded-lg border border-border bg-card p-5" style="box-shadow: var(--shadow-card)"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Recebido no período</dt><dd class="money mt-1.5 text-3xl text-success">{{ Money::format($total) }}</dd></div>
-    <div class="rounded-lg border border-border bg-card p-5" style="box-shadow: var(--shadow-card)"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Pagamentos</dt><dd class="money mt-1.5 text-3xl">{{ $count }}</dd></div>
-    <div class="rounded-lg border border-border bg-card p-5" style="box-shadow: var(--shadow-card)"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Ticket médio</dt><dd class="money mt-1.5 text-3xl">{{ Money::format($average) }}</dd></div>
+<dl class="ficha mt-6 grid divide-y-2 divide-dashed divide-border sm:grid-cols-3 sm:divide-x-2 sm:divide-y-0">
+    <div class="px-5 py-4"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Recebido no período</dt><dd class="money mt-1.5 text-3xl text-success">{{ Money::format($total) }}</dd></div>
+    <div class="px-5 py-4"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Pagamentos</dt><dd class="money mt-1.5 text-3xl">{{ $count }}</dd></div>
+    <div class="px-5 py-4"><dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Ticket médio</dt><dd class="money mt-1.5 text-3xl">{{ Money::format($average) }}</dd></div>
 </dl>
 
 @if ($groups->isEmpty())
@@ -42,10 +42,10 @@
                         <span class="money w-28 text-right text-xl text-success">{{ Money::format((int) $c->paid_amount_cents) }}</span>
                         <span class="flex gap-1.5">
                             @if ($c->status === 'paga')
-                                <a href="{{ route('public.recibo', $c->public_token) }}" target="_blank" rel="noopener" class="btn btn-outline h-9 px-3">Recibo<span class="sr-only"> de {{ $c->code() }}</span></a>
-                                <a href="{{ route('public.recibo.pdf', $c->public_token) }}" class="btn btn-outline h-9 px-3">PDF<span class="sr-only"> de {{ $c->code() }}</span></a>
+                                <a href="{{ route('public.recibo', $c->public_token) }}" target="_blank" rel="noopener" class="btn btn-outline h-11 px-3">Recibo<span class="sr-only"> de {{ $c->code() }}</span></a>
+                                <a href="{{ route('public.recibo.pdf', $c->public_token) }}" class="btn btn-outline h-11 px-3">PDF<span class="sr-only"> de {{ $c->code() }}</span></a>
                             @else
-                                <a href="{{ route('charges.show', $c) }}" class="btn btn-outline h-9 px-3">Parcial · ver ficha</a>
+                                <a href="{{ route('charges.show', $c) }}" class="btn btn-outline h-11 px-3">Parcial · ver ficha</a>
                             @endif
                         </span>
                     </li>

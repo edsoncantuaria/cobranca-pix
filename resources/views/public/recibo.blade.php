@@ -2,11 +2,11 @@
 <html lang="pt-BR">
 <head>@include('partials.head')<title>{{ $receiptTitle }} · {{ $charge->user->merchant_name }}</title><meta name="robots" content="noindex">
 <style>@media print { body { background: #fff !important; } .no-print { display: none !important; } }</style></head>
-<body class="min-h-screen px-4 py-8">
+<body class="on-field min-h-screen px-4 py-8 text-field-ink">
 <main class="mx-auto max-w-md">
     <article class="ficha p-6 sm:p-8" aria-label="{{ $receiptTitle }}">
         <div class="flex items-center gap-3.5">
-            <svg class="draw-check" style="width: 38px; height: 38px" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.5l3.2 3.2L18.5 9"/></svg>
+            <span class="stamp stamp-in px-3 py-1.5 text-base"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 8.6l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Quitado</span>
             <div>
                 <p class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">{{ $receiptTitle }}</p>
                 <p class="font-bold text-success">{{ $receiptSubtitle }}</p>

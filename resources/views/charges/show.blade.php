@@ -29,12 +29,12 @@
         <section class="ficha p-5" aria-labelledby="andamento">
             <h2 id="andamento" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Andamento</h2>
             @if ($charge->paidCents() > 0 || $charge->isInstallment())
-                <div class="mt-4 rounded-md border border-border bg-background p-3.5">
+                <div class="mt-4 rounded-md border border-border bg-sheet p-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
                         <span class="text-success">Pago {{ Money::format($charge->paidCents()) }} de {{ $charge->amount() }}</span>
                         <span class="font-mono text-xs text-muted-foreground">{{ $charge->remainingCents() > 0 ? 'Falta '.Money::format($charge->remainingCents()) : 'Quitado' }}</span>
                     </div>
-                    <div class="month-bar is-filled mt-2" style="--fill: {{ $charge->progressPercent() }}%" aria-hidden="true">
+                    <div class="progress mt-2" style="--fill: {{ $charge->progressPercent() }}%" aria-hidden="true">
                         <div class="track"><div class="fill"></div></div>
                     </div>
                 </div>
@@ -46,10 +46,7 @@
                 <li class="relative"><span class="absolute -left-[27px] top-1 size-3 rounded-full border-2 {{ $now === 'paga' ? 'border-success bg-success' : 'border-input bg-card' }}"></span>
                     <p class="font-semibold {{ $now === 'paga' ? 'text-success' : 'text-muted-foreground' }}">Pago (demo)</p><p class="text-sm text-muted-foreground">{{ $charge->paid_at ? $charge->paid_at->format('d/m/Y H:i').' · via '.($charge->paid_via === 'webhook' ? 'aviso do banco' : 'simulação') : 'Ainda não recebido' }}</p></li>
             </ol>
-            <p class="mt-5 flex items-center gap-2.5 text-sm text-muted-foreground">
-                <svg class="draw-check not-hero" style="width: 22px; height: 22px" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M8 13.5l3.2 3.2L18.5 9"/></svg>
-                <span>O check se desenha quando o pagamento é confirmado.</span>
-            </p>
+            <p class="mt-5 text-sm text-muted-foreground">Quando o pagamento é confirmado, a ficha recebe o carimbo Quitado.</p>
         </section>
 
         @if ($charge->isInstallment() && $charge->installments->isNotEmpty())
@@ -76,11 +73,11 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="badge badge-{{ $badgeMap[$st] }}"><span class="dot" aria-hidden="true"></span>{{ $inst->statusLabel() }}</span>
                                 @if ($st === 'paga')
-                                    <a href="{{ route('public.installment.recibo', [$charge->public_token, $inst->number]) }}" target="_blank" rel="noopener" class="btn btn-outline h-8 px-3 text-xs">Recibo</a>
-                                    <a href="{{ route('public.installment.recibo.pdf', [$charge->public_token, $inst->number]) }}" class="btn btn-outline h-8 px-3 text-xs">PDF</a>
+                                    <a href="{{ route('public.installment.recibo', [$charge->public_token, $inst->number]) }}" target="_blank" rel="noopener" class="btn btn-outline h-11 px-3 text-xs">Recibo</a>
+                                    <a href="{{ route('public.installment.recibo.pdf', [$charge->public_token, $inst->number]) }}" class="btn btn-outline h-11 px-3 text-xs">PDF</a>
                                 @elseif (config('nulva.demo'))
                                     <form method="POST" action="{{ route('charges.installment.simulate', [$charge, $inst->number]) }}">@csrf
-                                        <button class="btn btn-outline h-8 px-3 text-xs">@include('partials.icon', ['name' => 'bolt', 'class' => 'size-3.5']) Simular parcela {{ $inst->number }}</button>
+                                        <button class="btn btn-outline h-11 px-3 text-xs">@include('partials.icon', ['name' => 'bolt', 'class' => 'size-3.5']) Simular parcela {{ $inst->number }}</button>
                                     </form>
                                 @endif
                             </div>
@@ -107,8 +104,8 @@
                                 </p>
                             </div>
                             <div class="flex gap-1.5">
-                                <a href="{{ route('public.payment.recibo', [$charge->public_token, $pay->public_token]) }}" target="_blank" rel="noopener" class="btn btn-outline h-8 px-3 text-xs">Comprovante</a>
-                                <a href="{{ route('public.payment.recibo.pdf', [$charge->public_token, $pay->public_token]) }}" class="btn btn-outline h-8 px-3 text-xs">PDF</a>
+                                <a href="{{ route('public.payment.recibo', [$charge->public_token, $pay->public_token]) }}" target="_blank" rel="noopener" class="btn btn-outline h-11 px-3 text-xs">Comprovante</a>
+                                <a href="{{ route('public.payment.recibo.pdf', [$charge->public_token, $pay->public_token]) }}" class="btn btn-outline h-11 px-3 text-xs">PDF</a>
                             </div>
                         </li>
                     @endforeach

@@ -11,14 +11,14 @@
     <a href="{{ route('statement.form') }}" class="btn btn-outline">Enviar outro arquivo</a>
 </div>
 
-<div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    @foreach ([['Créditos lidos', $summary['credits']], ['Débitos ignorados', $summary['debits_ignored']], ['Prontos para conferir', $summary['matchable']], ['Pedem atenção', $summary['ambiguous'] + $summary['none']]] as [$label, $value])
-    <div class="rounded-lg border border-border bg-card px-5 py-4" style="box-shadow: var(--shadow-card)">
-        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{{ $label }}</p>
-        <p class="money mt-1.5 text-3xl">{{ $value }}</p>
+<dl class="ficha mt-6 grid grid-cols-2 xl:grid-cols-4">
+    @foreach ([['Créditos lidos', $summary['credits']], ['Débitos ignorados', $summary['debits_ignored']], ['Prontos para conferir', $summary['matchable']], ['Pedem atenção', $summary['ambiguous'] + $summary['none']]] as $i => [$label, $value])
+    <div class="border-dashed border-border px-5 py-4 {{ ['', 'border-l-2', 'border-t-2 xl:border-l-2 xl:border-t-0', 'border-l-2 border-t-2 xl:border-t-0'][$i] }}">
+        <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{{ $label }}</dt>
+        <dd class="money mt-1.5 text-3xl">{{ $value }}</dd>
     </div>
     @endforeach
-</div>
+</dl>
 
 <form method="POST" action="{{ route('statement.apply') }}" class="mt-6"
       x-data="{
@@ -60,7 +60,7 @@
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-left text-sm">
-                    <thead class="border-b border-border bg-background text-xs uppercase tracking-wider text-muted-foreground">
+                    <thead class="border-b border-border bg-sheet text-xs uppercase tracking-wider text-muted-foreground">
                         <tr>
                             <th class="px-4 py-3">Aplicar</th>
                             <th class="px-4 py-3">Data</th>
@@ -109,7 +109,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <span class="inline-flex rounded-pill px-2.5 py-1 text-xs font-semibold {{ $badge }}">{{ $label }}</span>
+                                    <span class="inline-flex rounded-sm px-2.5 py-1 text-xs font-semibold {{ $badge }}">{{ $label }}</span>
                                     @if (!empty($line['reason']))
                                         <p class="mt-1 max-w-[14rem] text-xs text-muted-foreground">{{ $line['reason'] }}</p>
                                     @endif
@@ -117,7 +117,7 @@
                                 <td class="px-4 py-3">
                                     @if ($confidence === 'ambiguo')
                                         <label for="choice-{{ $line['index'] }}" class="sr-only">Escolher cobrança para o lançamento {{ $line['index'] + 1 }}</label>
-                                        <select id="choice-{{ $line['index'] }}" name="choice[{{ $line['index'] }}]" class="field h-10 max-w-[18rem] text-sm">
+                                        <select id="choice-{{ $line['index'] }}" name="choice[{{ $line['index'] }}]" class="field h-11 max-w-[18rem] text-sm">
                                             <option value="">Escolha uma cobrança</option>
                                             @foreach ($line['candidates'] as $candidate)
                                                 <option value="{{ $candidate['id'] }}">{{ $candidate['code'] }} · {{ $candidate['payer_name'] }} · {{ Money::format($candidate['amount_cents']) }} · vence {{ \Carbon\Carbon::parse($candidate['due_on'])->format('d/m') }}</option>

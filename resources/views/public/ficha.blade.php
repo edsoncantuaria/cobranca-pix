@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>@include('partials.head')<title>Cobrança {{ $charge->code() }} · {{ $charge->user->merchant_name }}</title><meta name="robots" content="noindex"></head>
-<body class="min-h-screen px-4 py-8">
+<body class="on-field min-h-screen px-4 py-8 text-field-ink">
 @php
     use App\Support\Money;
     $badgeMap = ['aberta' => 'open', 'parcial' => 'partial', 'paga' => 'paid', 'expirada' => 'expired'];
 @endphp
 <main class="mx-auto max-w-md">
-    <p class="mb-4 text-center text-sm text-muted-foreground">Cobrança de <strong class="text-foreground">{{ $charge->user->merchant_name }}</strong></p>
+    <p class="mb-4 text-center text-sm text-field-muted">Cobrança de <strong class="text-field-ink">{{ $charge->user->merchant_name }}</strong></p>
     @include('partials.toast')
 
     @if ($charge->isInstallment() && $charge->installments->isNotEmpty())
@@ -25,7 +25,7 @@
                     <li>
                         <a href="{{ route('public.ficha', ['token' => $charge->public_token, 'parcela' => $inst->number]) }}"
                            @if ($isSelected) aria-current="true" @endif
-                           class="flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 text-sm transition-colors {{ $isSelected ? 'border-primary bg-success-soft/40' : 'border-border bg-card hover:bg-background' }}">
+                           class="flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 text-sm transition-colors {{ $isSelected ? 'border-primary bg-success-soft/40' : 'border-border bg-card hover:bg-sheet' }}">
                             <span class="min-w-0">
                                 <span class="block font-semibold">Parcela {{ $inst->number }}/{{ $charge->installments_count }} · {{ $inst->amount() }}</span>
                                 <span class="block font-mono text-xs text-muted-foreground">
@@ -67,7 +67,7 @@
                                 @if ($pay->installment) · Parcela {{ $pay->installment->number }}/{{ $charge->installments_count }} @endif
                             </p>
                         </div>
-                        <a href="{{ route('public.payment.recibo', [$charge->public_token, $pay->public_token]) }}" class="btn btn-outline h-8 px-3 text-xs">Comprovante</a>
+                        <a href="{{ route('public.payment.recibo', [$charge->public_token, $pay->public_token]) }}" class="btn btn-outline h-11 px-3 text-xs">Comprovante</a>
                     </li>
                 @endforeach
             </ul>
@@ -75,7 +75,7 @@
     @endif
 
     <div class="mt-4">@include('partials.demo-notice')</div>
-    <p class="mt-6 text-center text-xs text-muted-foreground">Ficha emitida com <a href="{{ route('landing') }}" class="underline underline-offset-4">Nulva</a></p>
+    <p class="mt-6 text-center text-xs text-field-muted">Ficha emitida com <a href="{{ route('landing') }}" class="underline underline-offset-4 hover:text-field-ink">Nulva</a></p>
 </main>
 </body>
 </html>

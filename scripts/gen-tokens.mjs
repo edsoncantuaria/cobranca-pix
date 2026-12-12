@@ -21,37 +21,54 @@ const contrast = (a, b) => {
 };
 
 const pairs = [
-  ['foreground/background', c.foreground, c.background],
+  ['field-ink/background (texto branco sobre o campo verde)', c['field-ink'], c.background],
+  ['field-muted/background (texto secundário sobre o campo)', c['field-muted'], c.background],
+  ['field-ink/field-deep (menu e cabeçalho)', c['field-ink'], c['field-deep']],
+  ['field-muted/field-deep (itens do menu)', c['field-muted'], c['field-deep']],
+  ['primary/field-ink (botão claro sobre o campo)', c.primary, c['field-ink']],
+  ['foreground/sheet', c.foreground, c.sheet],
   ['foreground/card', c.foreground, c.card],
-  ['muted-foreground/background', c['muted-foreground'], c.background],
+  ['muted-foreground/sheet', c['muted-foreground'], c.sheet],
   ['muted-foreground/card', c['muted-foreground'], c.card],
   ['muted-foreground/muted', c['muted-foreground'], c.muted],
-  ['primary-foreground/primary (branco/verde)', c['primary-foreground'], c.primary],
-  ['success/card', c.success, c.card],
-  ['success/success-soft (verde/verde-suave)', c.success, c['success-soft']],
-  ['waiting-text/waiting-soft (aguardando)', c['waiting-text'], c['waiting-soft']],
-  ['destructive/card (vencido/cartão)', c.destructive, c.card],
-  ['destructive/destructive-soft (vencido/vencido-suave)', c.destructive, c['destructive-soft']],
-  ['white/success (texto sobre verde)', '#FFFFFF', c.success],
+  ['primary-foreground/primary (botão sobre a ficha)', c['primary-foreground'], c.primary],
+  ['primary/card (link verde)', c.primary, c.card],
+  ['primary/sheet (link verde)', c.primary, c.sheet],
+  ['success/card (carimbo quitado)', c.success, c.card],
+  ['success/success-soft (quitado sobre tinta)', c.success, c['success-soft']],
+  ['success/sheet', c.success, c.sheet],
+  ['waiting-text/card (ficha vazada pendente)', c['waiting-text'], c.card],
+  ['waiting-text/waiting-soft (pendente sobre tinta)', c['waiting-text'], c['waiting-soft']],
+  ['waiting-text/sheet', c['waiting-text'], c.sheet],
+  ['destructive/card (carimbo vencido)', c.destructive, c.card],
+  ['destructive/destructive-soft (vencido sobre tinta)', c.destructive, c['destructive-soft']],
+  ['destructive/sheet', c.destructive, c.sheet],
 ];
-for (const [label, a, b] of pairs) {
-  const ratio = contrast(a, b);
-  if (ratio < 4.5) {
-    console.error(`FALHA WCAG AA ${label}: ${ratio.toFixed(2)}:1 < 4.5:1`);
-    process.exit(1);
+// Elementos que não são texto (bordas de campo e traço do pendente) precisam de 3:1.
+const nonText = [
+  ['input/card (borda de campo)', c.input, c.card],
+  ['waiting-line/card (traço da ficha vazada)', c['waiting-line'], c.card],
+];
+for (const [list, min] of [[pairs, 4.5], [nonText, 3]]) {
+  for (const [label, a, b] of list) {
+    const ratio = contrast(a, b);
+    if (ratio < min) {
+      console.error(`FALHA WCAG AA ${label}: ${ratio.toFixed(2)}:1 < ${min}:1`);
+      process.exit(1);
+    }
   }
 }
 
 const css = [
   '/* Gerado por scripts/gen-tokens.mjs a partir de design/tokens.json. Não edite à mão. */',
   ':root {',
-  ...Object.entries(c).map(([k, v]) => `  --q-${k}: ${v};`),
-  ...Object.entries(tokens.radius).map(([k, v]) => `  --q-radius-${k}: ${v};`),
+  ...Object.entries(c).map(([k, v]) => `  --n-${k}: ${v};`),
+  ...Object.entries(tokens.radius).map(([k, v]) => `  --n-radius-${k}: ${v};`),
   '}',
   '',
   '@theme inline {',
-  ...Object.keys(c).map((k) => `  --color-${k}: var(--q-${k});`),
-  ...Object.keys(tokens.radius).map((k) => `  --radius-${k}: var(--q-radius-${k});`),
+  ...Object.keys(c).map((k) => `  --color-${k}: var(--n-${k});`),
+  ...Object.keys(tokens.radius).map((k) => `  --radius-${k}: var(--n-radius-${k});`),
   `  --font-sans: '${tokens.font.sans}', ui-sans-serif, system-ui, sans-serif;`,
   `  --font-display: '${tokens.font.display}', '${tokens.font.sans}', ui-sans-serif, system-ui, sans-serif;`,
   `  --font-mono: '${tokens.font.mono}', ui-monospace, SFMono-Regular, Menlo, monospace;`,

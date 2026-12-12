@@ -34,12 +34,12 @@
             <li>Procure por <strong class="text-foreground">Exportar</strong>, <strong class="text-foreground">Salvar</strong> ou <strong class="text-foreground">Baixar</strong> e escolha o formato <strong class="text-foreground">OFX</strong> (quando houver) ou <strong class="text-foreground">CSV</strong>.</li>
             <li>Envie o arquivo aqui. O Nulva não se conecta ao banco e não baixa o extrato sozinho.</li>
         </ol>
-        <div class="mt-5 rounded-md border border-border bg-background p-4">
+        <div class="mt-5 rounded-md border border-border bg-sheet p-4">
             <p class="text-sm font-semibold">Arquivos de exemplo para testar</p>
             <p class="mt-1 text-sm text-muted-foreground">São arquivos sintéticos, com dados fictícios, coerentes com as cobranças de demonstração.</p>
             <div class="mt-3 flex flex-wrap gap-2">
-                <a href="{{ route('statement.example', 'exemplo.ofx') }}" class="btn btn-outline h-10">Baixar exemplo OFX</a>
-                <a href="{{ route('statement.example', 'exemplo.csv') }}" class="btn btn-outline h-10">Baixar exemplo CSV</a>
+                <a href="{{ route('statement.example', 'exemplo.ofx') }}" class="btn btn-outline h-11">Baixar exemplo OFX</a>
+                <a href="{{ route('statement.example', 'exemplo.csv') }}" class="btn btn-outline h-11">Baixar exemplo CSV</a>
             </div>
         </div>
     </x-card>

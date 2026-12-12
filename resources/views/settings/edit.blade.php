@@ -41,12 +41,12 @@
     <x-card title="Aviso de pagamento (webhook)" id="hook" text="Cada aviso é assinado com HMAC-SHA256 e conferido contra as suas cobranças. Reenviar o mesmo event_id não duplica nada.">
         <div x-data="copyCode(@js($webhookUrl))">
             <p class="label">Endereço (URL)</p>
-            <div class="flex gap-2"><p class="min-w-0 flex-1 break-all rounded-md border border-border bg-background p-3 font-mono text-xs">{{ $webhookUrl }}</p>
+            <div class="flex gap-2"><p class="min-w-0 flex-1 break-all rounded-md border border-border bg-sheet p-3 font-mono text-xs">{{ $webhookUrl }}</p>
                 <button type="button" @click="copy()" class="btn btn-outline h-auto" x-text="done ? 'Copiado' : 'Copiar'">Copiar</button></div>
         </div>
         <div class="mt-4" x-data="{ show: false }">
             <p class="label">Segredo</p>
-            <div class="flex gap-2"><p class="min-w-0 flex-1 break-all rounded-md border border-border bg-background p-3 font-mono text-xs"><span x-show="!show">••••••••••••••••••••••••</span><span x-show="show" x-cloak>{{ $user->webhook_secret }}</span></p>
+            <div class="flex gap-2"><p class="min-w-0 flex-1 break-all rounded-md border border-border bg-sheet p-3 font-mono text-xs"><span x-show="!show">••••••••••••••••••••••••</span><span x-show="show" x-cloak>{{ $user->webhook_secret }}</span></p>
                 <button type="button" class="btn btn-outline h-auto" @click="show = !show" :aria-pressed="show" x-text="show ? 'Ocultar' : 'Mostrar'">Mostrar</button></div>
         </div>
         <p class="label mt-4">Exemplo de cabeçalho de assinatura</p>

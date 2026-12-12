@@ -25,16 +25,22 @@
                         $targetLabel = $e->charge ? $e->charge->code().($e->installment ? ' · Parcela '.$e->installment->number.'/'.$e->charge->installments_count : '') : '';
                         $willQuit = $e->amount_cents >= $targetRemaining;
                     @endphp
-                    <p class="badge {{ $ok ? 'badge-paid' : ($warn ? 'badge-open' : 'badge-expired') }}">
-                        {{ $e->resultLabel() }}{{ $targetLabel !== '' ? ' '.$targetLabel : '' }}{{ $warn && $e->charge ? ': esperado '.Money::format($e->installment ? $e->installment->amount_cents : $e->charge->amount_cents).', recebido '.Money::format($e->amount_cents) : '' }}
-                    </p>
+                    <div class="flex max-w-full flex-col items-start gap-1.5 sm:items-end">
+                        <p class="badge {{ $ok ? 'badge-paid' : ($warn ? 'badge-open' : 'badge-unmatched') }}"><span class="dot" aria-hidden="true"></span>{{ $e->resultLabel() }}</p>
+                        @if ($targetLabel !== '')
+                            <p class="font-mono text-xs font-bold">{{ $targetLabel }}</p>
+                        @endif
+                        @if ($warn && $e->charge)
+                            <p class="text-sm text-waiting-text">Esperado {{ Money::format($e->installment ? $e->installment->amount_cents : $e->charge->amount_cents) }}, recebido {{ Money::format($e->amount_cents) }}</p>
+                        @endif
+                    </div>
                 </div>
                 @if ($warn && $e->charge && $e->charge->status !== 'paga' && (! $e->installment || $e->installment->status !== 'paga'))
                     <form method="POST" action="{{ route('reconciliation.accept', $e) }}" class="mt-3"
                           data-confirm="Aceitar {{ Money::format($e->amount_cents) }} em {{ $targetLabel }}?"
                           data-confirm-text="{{ $willQuit ? 'O valor atinge o saldo restante e quita a cobrança.' : 'Como o valor é menor que o restante ('.Money::format($targetRemaining).'), será registrado como pagamento parcial.' }}"
                           data-confirm-label="Aceitar diferença">@csrf
-                        <button class="btn btn-outline h-10">Aceitar diferença</button>
+                        <button class="btn btn-outline h-11">Aceitar diferença</button>
                     </form>
                 @endif
             </div>
@@ -59,7 +65,7 @@
         <section aria-labelledby="hook" class="ficha p-5">
             <h2 id="hook" class="font-bold">Aviso de pagamento (webhook)</h2>
             <p class="mt-2 text-sm text-muted-foreground">Seu emissor envia <code class="font-mono text-xs">POST</code> assinado para este endereço. Detalhes e segredo em Configurações.</p>
-            <p class="mt-2 break-all rounded-md border border-border bg-background p-2 font-mono text-xs">{{ $webhookUrl }}</p>
+            <p class="mt-2 break-all rounded-md border border-border bg-sheet p-2 font-mono text-xs">{{ $webhookUrl }}</p>
         </section>
     </div>
 </div>

@@ -16,69 +16,83 @@
 
 @layer base {
     html { -webkit-text-size-adjust: 100%; }
+    /* O campo verde-Pix é o fundo de tudo; a ficha clara é a superfície por cima dele. */
     body { @apply bg-background font-sans text-foreground antialiased; }
 
     /* Títulos e valores grandes vivem na display (Space Grotesk); o corpo é Inter. */
     h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.03em; }
 
-    /* Sombras suaves — sem relevo chapado. */
     :root {
-        --shadow-card: 0 1px 2px rgba(26, 29, 33, 0.05), 0 8px 24px rgba(26, 29, 33, 0.06);
-        --shadow-card-lg: 0 2px 4px rgba(26, 29, 33, 0.06), 0 18px 44px rgba(26, 29, 33, 0.10);
+        --shadow-card: 0 1px 0 rgba(10, 92, 71, 0.25), 0 10px 24px rgba(5, 40, 30, 0.22);
+        --shadow-sheet: 0 -1px 0 rgba(5, 40, 30, 0.2), 0 16px 40px rgba(5, 40, 30, 0.25);
     }
 
-    :focus-visible { outline: 2px solid var(--q-primary); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--n-primary); outline-offset: 2px; }
+    .on-field :focus-visible { outline-color: var(--n-field-ink); }
     [x-cloak] { display: none !important; }
 }
 
 @layer components {
-    /* Cartão limpo "Dia claro": raio 16, borda calma, sombra suave.
-       Sem faixa de estado no topo, sem picote, sem carimbo — o estado vive numa pílula. */
-    .ficha { @apply relative rounded-lg border border-border bg-card; box-shadow: var(--shadow-card); }
+    /* Ficha de cobrança: superfície clara e sóbria sobre o campo verde, régua escura no topo. */
+    .ficha { @apply relative rounded-lg border border-border bg-card text-foreground; border-top: 3px solid var(--n-field-deep); box-shadow: var(--shadow-card); }
+    .ficha :focus-visible { outline-color: var(--n-primary); }
+    /* Folha onde vivem as telas internas: papel claro encaixado no campo, sem ocupar a borda. */
+    .sheet { @apply bg-sheet text-foreground; box-shadow: var(--shadow-sheet); }
+    .sheet :focus-visible { outline-color: var(--n-primary); }
+    /* Picote: linha tracejada com entalhes nas laterais, na cor do fundo atrás da ficha. */
+    .picote { position: relative; border-top: 2px dashed var(--n-border); }
+    .picote::before, .picote::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--notch, var(--n-sheet)); }
+    .picote::before { left: -11px; }
+    .picote::after { right: -11px; }
+
     .money { @apply font-display font-bold tabular-nums; letter-spacing: -0.02em; }
     .label { @apply mb-1.5 block text-sm font-bold; }
     .field { @apply h-12 w-full rounded-md border-[1.5px] border-input bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground; }
-    .field:focus { outline: none; border-color: var(--q-primary); box-shadow: 0 0 0 3px var(--q-success-soft); }
+    .field:focus { outline: none; border-color: var(--n-primary); box-shadow: 0 0 0 3px rgba(14, 122, 95, 0.25); }
     .field-error { @apply mt-1.5 text-sm font-semibold text-destructive; }
-    .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-sm px-4 text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-55; }
+    .btn { @apply inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-sm px-4 text-[15px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-55; }
     .btn-primary { @apply bg-primary text-primary-foreground hover:bg-primary-hover; }
     .btn-outline { @apply border-[1.5px] border-input bg-card text-foreground hover:border-foreground hover:bg-muted; }
     .btn-danger { @apply text-destructive hover:bg-destructive-soft; }
+    /* Botões sobre o campo verde: claros no preenchido, contorno branco no secundário. */
+    .btn-field { @apply bg-field-ink text-primary hover:bg-field-muted; }
+    .btn-field-outline { @apply border-[1.5px] border-field-ink bg-transparent text-field-ink hover:bg-field-deep; }
 
-    /* Pílulas de estado com ponto (raio 999). */
-    .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 py-1 text-xs font-bold; }
-    .badge .dot { @apply size-[7px] shrink-0 rounded-full bg-current; }
-    .badge-open { background: var(--q-waiting-soft); color: var(--q-waiting-text); }
-    .badge-partial { background: var(--q-muted); color: var(--q-primary); }
-    .badge-paid { background: var(--q-success-soft); color: var(--q-success); }
-    .badge-expired { background: var(--q-destructive-soft); color: var(--q-destructive); }
+    /* Estados em carimbo, sempre com ícone e rótulo (nunca só cor):
+       quitado = carimbo cheio verde-escuro; pendente = ficha vazada tracejada âmbar; vencido = carimbo vermelho riscado. */
+    .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-xs font-bold uppercase; letter-spacing: 0.06em; border: 1.5px solid currentColor; }
+    .badge .dot { @apply size-3.5 shrink-0 bg-current; mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat; }
+    .badge-paid { color: var(--n-success); background: var(--n-success-soft); border-width: 2px; --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.8 8.6l3.4 3.4 7-7.4' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .badge-open { color: var(--n-waiting-text); background: transparent; border: 1.5px dashed var(--n-waiting-line); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.2' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 4.4V8l2.4 1.6' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .badge-partial { color: var(--n-primary); background: var(--n-card); border: 1.5px solid var(--n-primary); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.2' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 1.8a6.2 6.2 0 000 12.4z' fill='black'/%3E%3C/svg%3E"); }
+    .badge-expired { color: var(--n-destructive); background: var(--n-destructive-soft); border-width: 2px; text-decoration: line-through; text-decoration-thickness: 2px; --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 
-    /* Motivo v2 — linha do mês: trilho neutro, preenchimento verde que enche ao entrar na tela. */
-    .month-bar .track { @apply h-2 overflow-hidden rounded-pill bg-muted; }
-    .month-bar .fill { @apply h-full w-0 rounded-pill bg-success; transition: width 1.1s cubic-bezier(.2, .7, .2, 1); }
-    .month-bar.is-filled .fill { width: var(--fill, 100%); }
+    /* Sem cobrança correspondente: alerta, sem o risco reservado ao vencido. */
+    .badge-unmatched { color: var(--n-destructive); background: var(--n-card); border: 1.5px solid var(--n-destructive); --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.2' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M8 4.6v4M8 11.2v.2' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 
-    /* Assinatura v2 — check que se desenha (stroke-dashoffset), no lugar do carimbo. */
-    .draw-check { @apply shrink-0; width: 26px; height: 26px; }
-    .draw-check circle { fill: var(--q-success-soft); stroke: var(--q-success); stroke-width: 1.5; }
-    .draw-check path {
-        fill: none; stroke: var(--q-success); stroke-width: 2.4;
-        stroke-linecap: round; stroke-linejoin: round;
-        stroke-dasharray: 24; stroke-dashoffset: 24;
-        transition: stroke-dashoffset .45s ease .05s;
-    }
-    .draw-check.is-done path { stroke-dashoffset: 0; }
-    .draw-check.is-done circle { animation: check-pop .3s ease; }
+    /* Barra de progresso do pago: trilho neutro, preenchimento verde-escuro. */
+    .progress .track { @apply h-2 overflow-hidden rounded-pill bg-muted; }
+    .progress .fill { @apply h-full rounded-pill bg-success; width: var(--fill, 0%); }
+
+    /* Assinatura: o carimbo "Quitado" encosta na ficha (só transform e opacity). */
+    .stamp { @apply inline-flex items-center gap-2.5 rounded-md border-[3px] border-success px-4 py-2 font-display text-xl font-bold uppercase text-success; letter-spacing: 0.14em; transform: rotate(-3deg); outline: 1.5px solid var(--n-success); outline-offset: 3px; }
+    .stamp svg { @apply size-6 shrink-0; }
+    .stamp-in { animation: stamp-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .stamp-observed { opacity: 0; transform: rotate(-3deg) scale(1.16); transition: opacity 0.28s ease-out, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .stamp-observed.is-stamped { opacity: 1; transform: rotate(-3deg) scale(1); }
 
     /* Entrada ao rolar. */
-    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; transition-delay: var(--delay, 0ms); }
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.4s ease-out, transform 0.4s ease-out; transition-delay: var(--delay, 0ms); }
     .reveal.is-visible { opacity: 1; transform: none; }
 }
 
-@keyframes check-pop {
-    0% { transform: scale(.85); }
-    60% { transform: scale(1.08); }
-    100% { transform: scale(1); }
+@keyframes stamp-in {
+    from { opacity: 0; transform: rotate(-3deg) scale(1.16); }
+    to { opacity: 1; transform: rotate(-3deg) scale(1); }
+}
+
+@media print {
+    body { background: #fff !important; color: #000 !important; }
 }
 
 /* Movimento reduzido: tudo vai direto ao estado final estático. */
@@ -90,6 +104,5 @@
         scroll-behavior: auto !important;
     }
     .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .month-bar .fill { transition: none !important; }
-    .draw-check path { stroke-dashoffset: 0 !important; transition: none !important; }
+    .stamp-observed { opacity: 1 !important; transform: rotate(-3deg) !important; transition: none !important; }
 }

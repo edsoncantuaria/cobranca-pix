@@ -19,13 +19,13 @@
         <div>
             <span class="label">Forma de pagamento</span>
             <input type="hidden" name="payment_mode" :value="mode">
-            <div class="inline-flex gap-0.5 rounded-pill bg-muted p-1" role="group" aria-label="Forma de pagamento">
+            <div class="inline-flex gap-0.5 rounded-sm bg-muted p-1" role="group" aria-label="Forma de pagamento">
                 <button type="button" @click="mode = 'avista'" :aria-pressed="mode === 'avista'"
-                        class="rounded-pill px-4 py-2 text-sm font-semibold transition-colors"
-                        :class="mode === 'avista' ? 'bg-card text-foreground [box-shadow:var(--shadow-card)]' : 'text-muted-foreground hover:text-foreground'">À vista</button>
+                        class="min-h-11 rounded-sm px-4 text-sm font-semibold transition-colors"
+                        :class="mode === 'avista' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">À vista</button>
                 <button type="button" @click="mode = 'parcelado'" :aria-pressed="mode === 'parcelado'"
-                        class="rounded-pill px-4 py-2 text-sm font-semibold transition-colors"
-                        :class="mode === 'parcelado' ? 'bg-card text-foreground [box-shadow:var(--shadow-card)]' : 'text-muted-foreground hover:text-foreground'">Parcelado</button>
+                        class="min-h-11 rounded-sm px-4 text-sm font-semibold transition-colors"
+                        :class="mode === 'parcelado' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'">Parcelado</button>
             </div>
             <div x-show="mode === 'parcelado'" x-cloak class="mt-4 flex flex-wrap items-center gap-3">
                 <div>
@@ -59,9 +59,9 @@
             <label for="due_on" class="label" x-text="mode === 'parcelado' ? 'Vencimento da 1ª parcela' : 'Vencimento'">Vencimento</label>
             <div class="flex flex-wrap items-center gap-2">
                 <input id="due_on" name="due_on" type="date" x-model="due" min="{{ now()->toDateString() }}" required class="field h-11 w-auto">
-                <button type="button" class="btn btn-outline h-11 rounded-pill" @click="setDays(0)">Hoje</button>
-                <button type="button" class="btn btn-outline h-11 rounded-pill" @click="setDays(1)">Amanhã</button>
-                <button type="button" class="btn btn-outline h-11 rounded-pill" @click="setDays(7)">7 dias</button>
+                <button type="button" class="btn btn-outline h-11 rounded-sm" @click="setDays(0)">Hoje</button>
+                <button type="button" class="btn btn-outline h-11 rounded-sm" @click="setDays(1)">Amanhã</button>
+                <button type="button" class="btn btn-outline h-11 rounded-sm" @click="setDays(7)">7 dias</button>
             </div>
             @error('due_on')<p class="field-error">{{ $message }}</p>@enderror
         </div>
