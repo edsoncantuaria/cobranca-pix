@@ -65,7 +65,10 @@ async function run() {
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200); // deixa assinatura animar
   await snap(page, 'hero');
-  await snap(page, 'landing');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(base + '/', { waitUntil: 'networkidle' });
+  await snap(page, 'landing', { fullPage: true });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   // og 1280x640
   await page.setViewportSize({ width: 1280, height: 640 });
@@ -210,6 +213,7 @@ async function run() {
   // build gif with ffmpeg
   try {
     execSync(`ffmpeg -y -framerate 2 -i ${framesDir}/f%02d.png -vf "fps=2,scale=960:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer" -loop 0 ${path.join(assetsDir, 'preview.gif')}`, { stdio: 'inherit' });
+    rmSync(framesDir, { recursive: true, force: true });
     console.log('ok preview.gif');
   } catch (e) {
     console.error('gif falhou', e.message);
