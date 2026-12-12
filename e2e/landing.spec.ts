@@ -39,17 +39,6 @@ function contrast(fg: [number, number, number, number], bg: [number, number, num
     return (lighter + 0.05) / (darker + 0.05);
 }
 
-// largura do preenchimento da barra do mês relativa ao trilho
-function fillRatio(page: Page) {
-    return page.evaluate(() => {
-        const bar = document.querySelector('#hero-bar');
-        const fill = bar?.querySelector('.fill');
-        const track = bar?.querySelector('.track');
-        if (!bar || !fill || !track) return 0;
-        return fill.getBoundingClientRect().width / track.getBoundingClientRect().width;
-    });
-}
-
 test.describe('landing', () => {
     test('SEO: meta description, OG, canonical presentes', async ({ page }) => {
         await page.goto('/');
@@ -100,27 +89,23 @@ test.describe('landing', () => {
         }
     });
 
-    test('reduced-motion: nada anima e estado final visível', async ({ browser }) => {
+    test('reduced-motion: nada anima e o carimbo já está na ficha', async ({ browser }) => {
         const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
         const page = await context.newPage();
         await page.goto('/');
-        await page.waitForTimeout(1200);
+        await page.waitForTimeout(600);
 
-        // assinatura v2: barra do mês cheia (79,6%) e sem transição
-        const bar = page.locator('#hero-bar');
-        await expect(bar).toHaveClass(/is-filled/);
-        const ratio = await fillRatio(page);
-        expect(ratio).toBeGreaterThan(0.75);
-        expect(ratio).toBeLessThan(0.85);
-
-        // os 3 checks do hero terminam desenhados
-        const done = await page.locator('.hero-check .draw-check.is-done').count();
-        const total = await page.locator('.hero-check .draw-check').count();
-        expect(done).toBe(total);
-        expect(total).toBe(3);
-
-        // valor final visível (count-up estático)
-        await expect(page.locator('#hero-mes .counter')).toHaveText(/R\$\s?3\.980,00/);
+        // assinatura: carimbo Quitado visível, sem transição e sem rotação extra de entrada
+        const stamp = page.locator('#hero-stamp');
+        await expect(stamp).toHaveClass(/is-stamped/);
+        const stampStyle = await stamp.evaluate((el) => {
+            const cs = getComputedStyle(el);
+            return { opacity: cs.opacity, transform: cs.transform };
+        });
+        expect(parseFloat(stampStyle.opacity)).toBe(1);
+        // matrix(a, b, ...) sem escala: a² + b² = 1
+        const [a, b] = stampStyle.transform.replace(/matrix\(|\)/g, '').split(',').map(Number);
+        expect(Math.round((a * a + b * b) * 100) / 100).toBe(1);
 
         // reveals visíveis sem animação
         const revealStyles = await page.locator('.reveal').first().evaluate((el) => {
@@ -128,26 +113,24 @@ test.describe('landing', () => {
             return { opacity: cs.opacity, transitionDuration: cs.transitionDuration, transitionProperty: cs.transitionProperty };
         });
         expect(parseFloat(revealStyles.opacity)).toBeGreaterThan(0.9);
-        // sem transição de movimento
         expect(revealStyles.transitionDuration === '0s' || revealStyles.transitionProperty === 'all' || revealStyles.transitionProperty === 'none').toBeTruthy();
 
         await context.close();
     });
 
-    test('sem reduced-motion: assinatura anima (estado muda)', async ({ browser }) => {
+    test('sem reduced-motion: o carimbo só encosta quando a ficha chega ao fim', async ({ browser }) => {
         const context = await browser.newContext({ reducedMotion: 'no-preference', viewport: { width: 1280, height: 800 } });
         const page = await context.newPage();
         await page.goto('/');
-        const bar = page.locator('#hero-bar');
-        await expect(bar).toBeVisible();
-        // com movimento permitido, as transições da assinatura estão ativas (não é o estado estático do reduce)
-        const path = await page.locator('.hero-check .draw-check').first().evaluate((el) => getComputedStyle(el.querySelector('path')).transitionDuration);
-        expect(parseFloat(path)).toBeGreaterThan(0);
-        // a animação completa: barra cheia e os 3 checks terminam desenhados
-        await page.waitForTimeout(3500);
-        await expect(bar).toHaveClass(/is-filled/);
-        const done = await page.locator('.hero-check .draw-check.is-done').count();
-        expect(done).toBe(3);
+        const stamp = page.locator('#hero-stamp');
+        // com movimento permitido, a transição está ativa e o carimbo ainda não foi aplicado
+        const duration = await stamp.evaluate((el) => getComputedStyle(el).transitionDuration);
+        expect(parseFloat(duration)).toBeGreaterThan(0);
+        await expect(stamp).not.toHaveClass(/is-stamped/);
+        await stamp.scrollIntoViewIfNeeded();
+        await expect(stamp).toHaveClass(/is-stamped/);
+        await page.waitForTimeout(500);
+        expect(parseFloat(await stamp.evaluate((el) => getComputedStyle(el).opacity))).toBe(1);
         await context.close();
     });
 
@@ -213,7 +196,7 @@ test.describe('landing', () => {
                     if (bg[3] >= 0.99) return bg;
                     cur = cur.parentElement;
                 }
-                return [246, 245, 240, 1]; // fundo padrão
+                return [14, 122, 95, 1]; // campo verde
             }
             return els
                 .filter((el) => {
