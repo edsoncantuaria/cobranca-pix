@@ -129,7 +129,7 @@ class ChargeController extends Controller
     /** Botão "Simular pagamento (demo)": mesmo caminho do webhook, valor exato ou divergente. */
     public function simulate(Request $request, Charge $charge, Reconciler $reconciler): RedirectResponse
     {
-        abort_unless(config('quita.demo'), 404);
+        abort_unless(config('nulva.demo'), 404);
         $this->authorizeOwner($request, $charge);
 
         $remaining = $charge->remainingCents() ?: $charge->amount_cents;
@@ -149,7 +149,7 @@ class ChargeController extends Controller
     /** Simula pagamento de uma parcela específica (demo). */
     public function simulateInstallment(Request $request, Charge $charge, int $number, Reconciler $reconciler): RedirectResponse
     {
-        abort_unless(config('quita.demo'), 404);
+        abort_unless(config('nulva.demo'), 404);
         $this->authorizeOwner($request, $charge);
 
         $installment = $charge->installments()->where('number', $number)->firstOrFail();

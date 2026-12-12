@@ -69,7 +69,7 @@ class ReconciliationController extends Controller
     public function exportCsv(Request $request): StreamedResponse
     {
         [$period, $query] = $this->paidQuery($request);
-        $name = 'quita-recebidos-'.$period.'-'.now()->format('Ymd').'.csv';
+        $name = 'nulva-recebidos-'.$period.'-'.now()->format('Ymd').'.csv';
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');

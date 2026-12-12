@@ -75,7 +75,7 @@
     @endif
 
     <div class="mt-4">@include('partials.demo-notice')</div>
-    <p class="mt-6 text-center text-xs text-muted-foreground">Ficha emitida com <a href="{{ route('landing') }}" class="underline underline-offset-4">Quita</a></p>
+    <p class="mt-6 text-center text-xs text-muted-foreground">Ficha emitida com <a href="{{ route('landing') }}" class="underline underline-offset-4">Nulva</a></p>
 </main>
 </body>
 </html>

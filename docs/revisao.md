@@ -35,10 +35,10 @@ node scripts/screenshots.mjs        # gerou hero/landing/og/cobrancas/nova-cobra
 
 # e2e (Playwright + Chromium headless)
 npx playwright test --config=./playwright.landing.config.mjs --reporter=line
-# 12 passed (48.8s) — 7 landing + 5 quita.spec.ts
+# 12 passed (48.8s) — 7 landing + 5 nulva.spec.ts
 
 # auditoria do padrão
-python3 /home/edson/Storage/Projetos/_padrao/auditar.py  # quita: 0 faltas
+python3 /home/edson/Storage/Projetos/_padrao/auditar.py  # nulva: 0 faltas
 ```
 
 ## O que NÃO foi testado / limites
@@ -47,7 +47,7 @@ python3 /home/edson/Storage/Projetos/_padrao/auditar.py  # quita: 0 faltas
 - Não conferi visualmente os PNGs gerados "a olho" (limitação do agente); as capturas foram geradas por script do fluxo real e o e2e verificou estrutura/overflow/axe.
 - Não executei o workflow do GitHub Actions no runner do GitHub (CI escrito, não executado aqui).
 - Lighthouse de performance não foi re-medido nesta rodada (a landing é estática/leve; sem números novos).
-- O endpoint `/demo/pago` é protegido por token e flag; não expor publicamente sem `QUITA_DEMO_TOKEN` forte.
+- O endpoint `/demo/pago` é protegido por token e flag; não expor publicamente sem `NULVA_DEMO_TOKEN` forte.
 
 ## Defeitos encontrados e corrigidos nesta rodada
 

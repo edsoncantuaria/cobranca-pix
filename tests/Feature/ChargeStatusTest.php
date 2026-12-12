@@ -81,7 +81,7 @@ class ChargeStatusTest extends TestCase
     {
         $old = $this->charge('-3 days');
         $future = $this->charge('+3 days');
-        $this->artisan('quita:expirar')->assertExitCode(0);
+        $this->artisan('nulva:expirar')->assertExitCode(0);
         $this->assertSame(Charge::EXPIRED, $old->fresh()->status);
         $this->assertSame(Charge::OPEN, $future->fresh()->status);
     }

@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/brand/mark-light.svg" alt="Marca do Quita: ficha de cobrança com faixa âmbar e visto verde" width="160">
+<img src="public/brand/mark-light.svg" alt="Marca do Nulva: ficha de cobrança com faixa âmbar e visto verde" width="160">
 
-# Quita
+# Nulva
 
 **Cobrança Pix com QR e conferência para MEI e autônomo.**<br>
 Gere a ficha, mostre o QR, confira se o valor que chegou é o valor que você pediu. Demonstração local: nenhum dinheiro real se move.
@@ -13,24 +13,24 @@ Gere a ficha, mostre o QR, confira se o valor que chegou é o valor que você pe
 
 **Idioma:** [English](README.md) · Português
 
-[![CI](https://github.com/edsoncantuaria/quita/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/quita/actions/workflows/ci.yml)
+[![CI](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-0A1628.svg)](LICENSE)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20.svg)](https://laravel.com)
 
 </div>
 
 > [!IMPORTANT]
-> **Demonstração. Nenhum dinheiro real.** O QR usa uma chave Pix fictícia (`quita-demo-fixture-0000`). Nenhum banco, PSP ou conta é consultado. O "pagamento" só acontece por simulação (botão demo) ou por um aviso assinado que você mesmo envia. Não aponte um app bancário para este QR esperando mover dinheiro: não há conta recebedora por trás.
+> **Demonstração. Nenhum dinheiro real.** O QR usa uma chave Pix fictícia (`nulva-demo-fixture-0000`). Nenhum banco, PSP ou conta é consultado. O "pagamento" só acontece por simulação (botão demo) ou por um aviso assinado que você mesmo envia. Não aponte um app bancário para este QR esperando mover dinheiro: não há conta recebedora por trás.
 
 <p align="center">
-  <img src="docs/assets/preview.gif" alt="Fluxo do Quita: criar cobrança, ver o QR da ficha e confirmar o pagamento na conferência" width="760">
+  <img src="docs/assets/preview.gif" alt="Fluxo do Nulva: criar cobrança, ver o QR da ficha e confirmar o pagamento na conferência" width="760">
 </p>
 
 ## Links rápidos
 
 - [Começar em 30 s](#quickstart)
-- [O que o Quita faz](#o-que-faz)
-- [O que o Quita valida](#o-que-valida)
+- [O que o Nulva faz](#o-que-faz)
+- [O que o Nulva valida](#o-que-valida)
 - [Capturas](#capturas)
 - [Como testar (o mesmo comando do CI)](#como-testar)
 - [Decisões](#decisões)
@@ -38,7 +38,7 @@ Gere a ficha, mostre o QR, confira se o valor que chegou é o valor que você pe
 
 ## O que é
 
-Quita é uma aplicação Laravel para cobrança Pix pontual de MEI e autônomo. Você cadastra uma cobrança (valor, descrição, pagador, vencimento), o sistema gera a ficha com QR Code e código copia-e-cola (BR Code EMV estático, CRC16 conferido) e um link público para o pagador. Quando um aviso de pagamento chega — por webhook assinado (HMAC-SHA256) ou por importação de extrato OFX/CSV — o Quita compara o valor recebido com o valor esperado e registra o resultado: casou, valor diferente (fica pendente para você decidir) ou cobrança não encontrada.
+Nulva é uma aplicação Laravel para cobrança Pix pontual de MEI e autônomo. Você cadastra uma cobrança (valor, descrição, pagador, vencimento), o sistema gera a ficha com QR Code e código copia-e-cola (BR Code EMV estático, CRC16 conferido) e um link público para o pagador. Quando um aviso de pagamento chega — por webhook assinado (HMAC-SHA256) ou por importação de extrato OFX/CSV — o Nulva compara o valor recebido com o valor esperado e registra o resultado: casou, valor diferente (fica pendente para você decidir) ou cobrança não encontrada.
 
 A cobrança pode ser à vista ou parcelada (2 a 12 vezes), e o pagador pode pagar o valor inteiro, uma parcela ou só uma parte; cada pagamento é conferido e vira comprovante. O recorte é deliberado: cobrança pontual, com conferência honesta. Não é gateway, não é Open Finance, não emite nota fiscal e não automatiza régua de cobrança.
 
@@ -69,7 +69,7 @@ Saída esperada (última linha do servidor):
 INFO  Server running on [http://127.0.0.1:8000].  Press Ctrl+C to stop the server
 ```
 
-Abra `http://127.0.0.1:8000`. Conta de demonstração criada pelo seed (só no seed/README, nunca exibida na tela): `demo@quita.example` / `quita-demo-2026`. Você também pode criar a sua em `/criar-conta`.
+Abra `http://127.0.0.1:8000`. Conta de demonstração criada pelo seed (só no seed/README, nunca exibida na tela): `demo@nulva.example` / `nulva-demo-2026`. Você também pode criar a sua em `/criar-conta`.
 
 ## Recursos
 
@@ -95,8 +95,8 @@ Abra `http://127.0.0.1:8000`. Conta de demonstração criada pelo seed (só no s
 - **Pagamento parcial**: na ficha pública, "Pagar parte" gera um QR com `txid` próprio para metade ou valor livre (mínimo R$ 1,00, máximo o que falta). Os parciais se acumulam; a parcela (ou a cobrança) só vira paga quando a soma atinge o valor. Em toda tela aparece "Pago até agora / Falta".
 - **Chave Pix do lojista**: em Configurações, com validação de formato. Sem chave, vale a chave fictícia de demonstração.
 - **Aviso de pagamento** por webhook assinado (HMAC-SHA256 com carimbo de tempo) ou `POST /demo/pago` com token de demonstração. Reenviar o mesmo `event_id` não duplica nada.
-- **Conferência**: cada aviso é comparado com a cobrança, parcela ou pagamento parcial. Resultados: casou, valor diferente (fica pendente até você aceitar, com modal de confirmação), cobrança já paga, sem cobrança correspondente. Aceitar uma diferença menor registra baixa parcial; nunca quita.
-- **Importar extrato** (OFX/CSV): envia o extrato do banco e o Quita sugere o casamento com cobranças abertas; nada é marcado como pago sem confirmação.
+- **Conferência**: cada aviso é comparado com a cobrança, parcela ou pagamento parcial. Resultados: casou, valor diferente (fica pendente até você aceitar, com modal de confirmação), cobrança já paga, sem cobrança correspondente. Aceitar uma diferença menor registra baixa parcial; nunca nulva.
+- **Importar extrato** (OFX/CSV): envia o extrato do banco e o Nulva sugere o casamento com cobranças abertas; nada é marcado como pago sem confirmação.
 - **Recibo** em HTML e em PDF (gerado no servidor), com aviso de demonstração: total, por parcela paga (`/p/{token}/parcela/{n}/recibo`) e comprovante de cada pagamento parcial. Recibo de parcela ou parcial ainda não paga responde 404. **Recebidos** por período com exportação CSV. **Duplicar** cobrança (mantém o parcelamento, com vencimentos novos a partir de +7 dias).
 - **Conta**: alterar dados e senha, apagar a conta (com senha). Cabeçalhos de segurança; atrás de proxy, defina `TRUSTED_PROXIES`.
 
@@ -217,7 +217,7 @@ Produto voltado ao Brasil: interface e mensagens em **português (pt-BR)**. O RE
 
 ## FAQ
 
-**O Quita recebe o dinheiro por mim?** Não. O Pix cairia direto na sua conta; aqui a chave é fictícia e nada se move de verdade.
+**O Nulva recebe o dinheiro por mim?** Não. O Pix cairia direto na sua conta; aqui a chave é fictícia e nada se move de verdade.
 
 **De onde vem o aviso de pagamento?** De um webhook assinado (HMAC-SHA256) que seu banco/PSP enviaria, ou da importação de um extrato OFX/CSV. Na demo também há um botão de simulação.
 

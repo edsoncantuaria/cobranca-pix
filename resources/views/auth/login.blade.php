@@ -1,7 +1,7 @@
 @extends('layouts.auth')
 @section('title', 'Entrar')
 @section('content')
-    <h1 class="text-3xl font-bold tracking-tight">Entrar no Quita</h1>
+    <h1 class="text-3xl font-bold tracking-tight">Entrar no Nulva</h1>
     <p class="mt-2 text-muted-foreground">Suas fichas de cobrança e a conferência dos pagamentos.</p>
     <form method="POST" action="{{ route('login.store') }}" class="mt-8 space-y-5">@csrf
         <div>

@@ -24,8 +24,8 @@ class StatementMatcherTest extends TestCase
     public function test_txid_in_memo_is_strong_match(): void
     {
         $matches = (new Matcher)->match(
-            [$this->line(2500, 'PIX QUITAABC123 ok', '2026-04-01', 'e1')],
-            [$this->charge(1, 1, 2500, 'Marina', '2026-04-10', 'QUITAABC123')],
+            [$this->line(2500, 'PIX NULVAABC123 ok', '2026-04-01', 'e1')],
+            [$this->charge(1, 1, 2500, 'Marina', '2026-04-10', 'NULVAABC123')],
         );
 
         $this->assertSame(MatchResult::STRONG, $matches[0]['match']->confidence);

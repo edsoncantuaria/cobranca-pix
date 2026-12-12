@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 
-const SEED = { email: 'demo@quita.example', password: 'quita-demo-2026' };
+const SEED = { email: 'demo@nulva.example', password: 'nulva-demo-2026' };
 const shots = 'docs/img';
 fs.mkdirSync(shots, { recursive: true });
 
@@ -118,7 +118,7 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /PDF de QT-0001/ }).click()]);
     expect(pdf.suggestedFilename()).toBe('recibo-QT-0001.pdf');
     const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Exportar CSV' }).click()]);
-    expect(csv.suggestedFilename()).toMatch(/^quita-recebidos-mes-\d{8}\.csv$/);
+    expect(csv.suggestedFilename()).toMatch(/^nulva-recebidos-mes-\d{8}\.csv$/);
 
     // Duplicar
     await page.goto('/cobrancas');
@@ -156,7 +156,7 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
 test('webhook assinado e endpoint demo via HTTP', async ({ page, request }) => {
     await login(page);
     await page.getByRole('link', { name: /Abrir ficha/ }).first().click();
-    const txid = (await page.locator('[id^="payload-"]').innerText()).match(/QUITA[A-Z0-9]{20}/)![0];
+    const txid = (await page.locator('[id^="payload-"]').innerText()).match(/NULVA[A-Z0-9]{20}/)![0];
     const res = await request.post('/demo/pago', { headers: { 'X-Demo-Token': 'e2e-token' }, data: { txid } });
     expect(res.status()).toBe(200);
     expect((await res.json()).result).toBe('casou');

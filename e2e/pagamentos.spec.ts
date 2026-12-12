@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const SEED = { email: 'demo@quita.example', password: 'quita-demo-2026' };
+const SEED = { email: 'demo@nulva.example', password: 'nulva-demo-2026' };
 
 async function login(page: Page) {
     await page.goto('/entrar');

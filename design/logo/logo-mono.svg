@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" fill="none">
   <rect width="64" height="64" rx="16" fill="#1A1D21"/>
   <path d="M19 33.5l9.5 9.5L45.5 24" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="80" y="44" fill="#1A1D21" font-family="'Space Grotesk', system-ui, sans-serif" font-size="36" font-weight="700" letter-spacing="-1">Quita</text>
+  <text x="80" y="44" fill="#1A1D21" font-family="'Space Grotesk', system-ui, sans-serif" font-size="36" font-weight="700" letter-spacing="-1">Nulva</text>
 </svg>

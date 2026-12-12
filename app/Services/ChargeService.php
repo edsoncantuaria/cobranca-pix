@@ -139,6 +139,6 @@ class ChargeService
 
     private function newTxid(): string
     {
-        return 'QUITA'.strtoupper(Str::random(20));
+        return 'NULVA'.strtoupper(Str::random(20));
     }
 }

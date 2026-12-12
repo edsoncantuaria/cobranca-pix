@@ -78,7 +78,7 @@
                                 @if ($st === 'paga')
                                     <a href="{{ route('public.installment.recibo', [$charge->public_token, $inst->number]) }}" target="_blank" rel="noopener" class="btn btn-outline h-8 px-3 text-xs">Recibo</a>
                                     <a href="{{ route('public.installment.recibo.pdf', [$charge->public_token, $inst->number]) }}" class="btn btn-outline h-8 px-3 text-xs">PDF</a>
-                                @elseif (config('quita.demo'))
+                                @elseif (config('nulva.demo'))
                                     <form method="POST" action="{{ route('charges.installment.simulate', [$charge, $inst->number]) }}">@csrf
                                         <button class="btn btn-outline h-8 px-3 text-xs">@include('partials.icon', ['name' => 'bolt', 'class' => 'size-3.5']) Simular parcela {{ $inst->number }}</button>
                                     </form>
@@ -127,7 +127,7 @@
                 </dl>
             </section>
         @else
-            @if (config('quita.demo'))
+            @if (config('nulva.demo'))
             <section class="ficha p-5" aria-labelledby="sim">
                 <h2 id="sim" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Simular pagamento (demo)</h2>
                 <p class="mt-2 text-sm text-muted-foreground">Nenhum dinheiro real: dispara o mesmo caminho do aviso de pagamento para testar a conferência.</p>

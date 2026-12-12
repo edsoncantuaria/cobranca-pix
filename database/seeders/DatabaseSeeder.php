@@ -16,10 +16,10 @@ class DatabaseSeeder extends Seeder
     {
         $user = User::create([
             'name' => 'Rafael Oliveira',
-            'email' => 'demo@quita.example',
+            'email' => 'demo@nulva.example',
             'merchant_name' => 'Rafael Oliveira Design',
             'merchant_city' => 'SAO PAULO',
-            'password' => Hash::make('quita-demo-2026'),
+            'password' => Hash::make('nulva-demo-2026'),
         ]);
 
         $rows = [
@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
         // Ateliê Lume pagou o valor exato; Padaria Central pagou valor diferente (fica pendente na conferência).
         $reconciler->apply($user, ['event_id' => 'seed-1', 'txid' => $made[2]->txid, 'amount_cents' => 38000, 'payer_name' => 'Ateliê Lume'], 'webhook');
         $reconciler->apply($user, ['event_id' => 'seed-2', 'txid' => $made[4]->txid, 'amount_cents' => 20000, 'payer_name' => 'Padaria Central'], 'webhook');
-        $reconciler->apply($user, ['event_id' => 'seed-3', 'txid' => 'QUITADESCONHECIDO0000001', 'amount_cents' => 7000, 'payer_name' => 'Pagador sem cobrança'], 'webhook');
+        $reconciler->apply($user, ['event_id' => 'seed-3', 'txid' => 'NULVADESCONHECIDO0000001', 'amount_cents' => 7000, 'payer_name' => 'Pagador sem cobrança'], 'webhook');
 
         // Cobrança parcelada em 3x com a 1ª parcela já quitada.
         $parcelada = $charges->create($user, [

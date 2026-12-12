@@ -52,7 +52,7 @@ class User extends Authenticatable
 
     public function effectivePixKey(): string
     {
-        return ($this->pix_key !== null && $this->pix_key !== '') ? $this->pix_key : (string) config('quita.pix_key');
+        return ($this->pix_key !== null && $this->pix_key !== '') ? $this->pix_key : (string) config('nulva.pix_key');
     }
 
     public function sendPasswordResetNotification($token): void

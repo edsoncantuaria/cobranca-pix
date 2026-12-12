@@ -12,12 +12,12 @@ class ResetPasswordPt extends ResetPassword
         $minutes = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
         return (new MailMessage)
-            ->subject('Redefinir sua senha · Quita')
+            ->subject('Redefinir sua senha · Nulva')
             ->greeting('Olá!')
-            ->line('Recebemos um pedido para redefinir a senha da sua conta no Quita.')
+            ->line('Recebemos um pedido para redefinir a senha da sua conta no Nulva.')
             ->action('Criar nova senha', $url)
             ->line("O link vale por {$minutes} minutos e só pode ser usado uma vez.")
             ->line('Se não foi você, ignore este e-mail: sua senha continua a mesma.')
-            ->salutation('Quita');
+            ->salutation('Nulva');
     }
 }

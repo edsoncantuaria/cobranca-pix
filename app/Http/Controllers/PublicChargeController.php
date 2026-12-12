@@ -85,7 +85,7 @@ class PublicChargeController extends Controller
     /** Simula pagamento do QR exibido na ficha pública (somente em modo demo). */
     public function simulate(Request $request, string $token, Reconciler $reconciler): RedirectResponse
     {
-        abort_unless(config('quita.demo'), 404);
+        abort_unless(config('nulva.demo'), 404);
         $charge = $this->find($token);
         $txid = (string) $request->input('txid', '');
 

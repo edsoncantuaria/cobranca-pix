@@ -11,7 +11,7 @@
 <div class="mt-4">@include('partials.demo-notice')</div>
 
 <div class="mt-6 grid max-w-3xl gap-6">
-    <x-card title="Envie o extrato do banco" id="envio" text="O Quita lê o arquivo e sugere quais cobranças abertas combinam com os créditos recebidos. Nada é marcado como pago sem a sua confirmação.">
+    <x-card title="Envie o extrato do banco" id="envio" text="O Nulva lê o arquivo e sugere quais cobranças abertas combinam com os créditos recebidos. Nada é marcado como pago sem a sua confirmação.">
         <form method="POST" action="{{ route('statement.preview') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
             <div>
@@ -32,7 +32,7 @@
             <li>Abra o aplicativo ou site do seu banco e entre no extrato da conta.</li>
             <li>Escolha o período que quer conferir.</li>
             <li>Procure por <strong class="text-foreground">Exportar</strong>, <strong class="text-foreground">Salvar</strong> ou <strong class="text-foreground">Baixar</strong> e escolha o formato <strong class="text-foreground">OFX</strong> (quando houver) ou <strong class="text-foreground">CSV</strong>.</li>
-            <li>Envie o arquivo aqui. O Quita não se conecta ao banco e não baixa o extrato sozinho.</li>
+            <li>Envie o arquivo aqui. O Nulva não se conecta ao banco e não baixa o extrato sozinho.</li>
         </ol>
         <div class="mt-5 rounded-md border border-border bg-background p-4">
             <p class="text-sm font-semibold">Arquivos de exemplo para testar</p>

@@ -32,7 +32,7 @@ class WebhookTest extends TestCase
         $sig = hash_hmac('sha256', $ts.'.'.$json, $secret ?? $this->user->webhook_secret);
 
         return $this->call('POST', '/webhooks/pix/'.($token ?? $this->user->webhook_token), [], [], [], [
-            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_QUITA_SIGNATURE' => "t={$ts},v1={$sig}",
+            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_NULVA_SIGNATURE' => "t={$ts},v1={$sig}",
         ], $json);
     }
 
@@ -80,7 +80,7 @@ class WebhookTest extends TestCase
 
     public function test_unknown_txid_is_recorded_without_touching_charges(): void
     {
-        $body = ['txid' => 'QUITANAOEXISTE00000000001'] + $this->body();
+        $body = ['txid' => 'NULVANAOEXISTE00000000001'] + $this->body();
         $this->send($body)->assertOk()->assertJson(['result' => 'sem_cobranca', 'charge' => null]);
         $this->assertSame(Charge::OPEN, $this->charge->fresh()->status);
     }
@@ -107,24 +107,24 @@ class WebhookTest extends TestCase
         $json = json_encode($this->body());
         $sig = hash_hmac('sha256', time().'.'.$json, $other->webhook_secret);
         $this->call('POST', '/webhooks/pix/'.$other->webhook_token, [], [], [], [
-            'CONTENT_TYPE' => 'application/json', 'HTTP_X_QUITA_SIGNATURE' => 't='.time().",v1={$sig}",
+            'CONTENT_TYPE' => 'application/json', 'HTTP_X_NULVA_SIGNATURE' => 't='.time().",v1={$sig}",
         ], $json)->assertOk()->assertJson(['result' => 'sem_cobranca']);
         $this->assertSame(Charge::OPEN, $this->charge->fresh()->status);
     }
 
     public function test_demo_endpoint_needs_enabled_flag_token_and_known_txid(): void
     {
-        config(['quita.demo_token' => '']);
+        config(['nulva.demo_token' => '']);
         $this->postJson('/demo/pago', ['txid' => $this->charge->txid])->assertNotFound();
 
-        config(['quita.demo_token' => 'tok-demo']);
+        config(['nulva.demo_token' => 'tok-demo']);
         $this->postJson('/demo/pago', ['txid' => $this->charge->txid])->assertUnauthorized();
         $this->postJson('/demo/pago', ['txid' => $this->charge->txid], ['X-Demo-Token' => 'errado'])->assertUnauthorized();
         $this->postJson('/demo/pago', ['txid' => 'NAOEXISTE'], ['X-Demo-Token' => 'tok-demo'])->assertNotFound();
         $this->postJson('/demo/pago', ['txid' => $this->charge->txid], ['X-Demo-Token' => 'tok-demo'])
             ->assertOk()->assertJson(['result' => 'casou', 'status' => 'paga']);
 
-        config(['quita.demo' => false]);
+        config(['nulva.demo' => false]);
         $this->postJson('/demo/pago', ['txid' => $this->charge->txid], ['X-Demo-Token' => 'tok-demo'])->assertNotFound();
     }
 

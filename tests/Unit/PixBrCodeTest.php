@@ -10,7 +10,7 @@ class PixBrCodeTest extends TestCase
     public function test_fixture_payload_is_reproducible_and_has_a_valid_crc(): void
     {
         $fixture = trim(file_get_contents(__DIR__.'/../../fixtures/pix-payload-demo.txt'));
-        $generated = PixBrCode::generate('quita-demo-fixture-0000', 'Quita Demonstracao', 'Sao Paulo', 2500, 'QUITADEMO0000000000000001');
+        $generated = PixBrCode::generate('nulva-demo-fixture-0000', 'Nulva Demonstracao', 'Sao Paulo', 2500, 'NULVADEMO0000000000000001');
 
         $this->assertSame($fixture, $generated);
         $this->assertTrue(PixBrCode::isValid($fixture));

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 class WebhookController extends Controller
 {
     /**
-     * Aviso de pagamento assinado. Cabeçalho: X-Quita-Signature: t=<unix>,v1=<hmac_sha256("t.corpo", segredo)>.
+     * Aviso de pagamento assinado. Cabeçalho: X-Nulva-Signature: t=<unix>,v1=<hmac_sha256("t.corpo", segredo)>.
      */
     public function pix(Request $request, string $token, Reconciler $reconciler): JsonResponse
     {
@@ -43,11 +43,11 @@ class WebhookController extends Controller
 
     private function validSignature(Request $request, string $secret): bool
     {
-        $header = (string) $request->header('X-Quita-Signature', '');
+        $header = (string) $request->header('X-Nulva-Signature', '');
         if (! preg_match('/^t=(\d{10}),v1=([a-f0-9]{64})$/', $header, $m)) {
             return false;
         }
-        if (abs(time() - (int) $m[1]) > (int) config('quita.webhook_tolerance')) {
+        if (abs(time() - (int) $m[1]) > (int) config('nulva.webhook_tolerance')) {
             return false;
         }
 

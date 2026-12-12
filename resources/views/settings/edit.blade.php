@@ -12,7 +12,7 @@
             <div>
                 <label for="pix_key" class="label">Chave Pix <span class="font-normal text-muted-foreground">(opcional)</span></label>
                 <input id="pix_key" name="pix_key" value="{{ old('pix_key', $user->pix_key) }}" maxlength="77" placeholder="CPF, CNPJ, e-mail, +5511999998888 ou chave aleatória" class="field" aria-describedby="pix-key-help">
-                <p id="pix-key-help" class="mt-1.5 text-xs text-muted-foreground">Em demonstração, a chave padrão é fictícia ({{ config('quita.pix_key') }}) e nenhum dinheiro real é movimentado.</p>
+                <p id="pix-key-help" class="mt-1.5 text-xs text-muted-foreground">Em demonstração, a chave padrão é fictícia ({{ config('nulva.pix_key') }}) e nenhum dinheiro real é movimentado.</p>
                 @error('pix_key')<p class="field-error">{{ $message }}</p>@enderror
             </div>
             <div class="flex justify-end"><button class="btn btn-primary">Salvar</button></div>
@@ -50,8 +50,8 @@
                 <button type="button" class="btn btn-outline h-auto" @click="show = !show" :aria-pressed="show" x-text="show ? 'Ocultar' : 'Mostrar'">Mostrar</button></div>
         </div>
         <p class="label mt-4">Exemplo de cabeçalho de assinatura</p>
-        <pre class="overflow-x-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed text-foreground">X-Quita-Signature: t=&lt;unix&gt;,v1=HMAC_SHA256("&lt;unix&gt;.&lt;corpo&gt;", segredo)
-{"event_id":"abc-1","txid":"QUITA…","amount_cents":2500}</pre>
+        <pre class="overflow-x-auto rounded-md bg-muted p-4 font-mono text-xs leading-relaxed text-foreground">X-Nulva-Signature: t=&lt;unix&gt;,v1=HMAC_SHA256("&lt;unix&gt;.&lt;corpo&gt;", segredo)
+{"event_id":"abc-1","txid":"NULVA…","amount_cents":2500}</pre>
         <form method="POST" action="{{ route('settings.webhook') }}" class="mt-5 flex justify-end" data-confirm="Renovar endereço e segredo do webhook?" data-confirm-text="O endereço e o segredo atuais param de funcionar na hora. Atualize quem envia os avisos." data-confirm-label="Renovar" data-confirm-tone="danger">@csrf
             <button class="btn btn-outline">Renovar endereço e segredo</button>
         </form>

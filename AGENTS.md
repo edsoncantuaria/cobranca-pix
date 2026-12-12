@@ -1,4 +1,4 @@
-# Quita
+# Nulva
 
 Aplicação Laravel (PHP 8.3+, SQLite, Blade/Alpine/Tailwind). Produto de demonstração: cobrança Pix com QR e conferência.
 

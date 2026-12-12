@@ -3,8 +3,8 @@ import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 
 // Confirmação do sistema (alertdialog). Nunca usamos confirm() nativo.
-window.quitaConfirm = (opts) => new Promise((resolve) => {
-    window.dispatchEvent(new CustomEvent('quita-confirm', { detail: { ...opts, resolve } }));
+window.nulvaConfirm = (opts) => new Promise((resolve) => {
+    window.dispatchEvent(new CustomEvent('nulva-confirm', { detail: { ...opts, resolve } }));
 });
 
 // Formulários com data-confirm pedem confirmação no modal antes de enviar.
@@ -12,7 +12,7 @@ document.addEventListener('submit', async (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmed === '1') return;
     event.preventDefault();
-    const ok = await window.quitaConfirm({
+    const ok = await window.nulvaConfirm({
         title: form.dataset.confirm,
         text: form.dataset.confirmText || '',
         confirmLabel: form.dataset.confirmLabel || 'Confirmar',

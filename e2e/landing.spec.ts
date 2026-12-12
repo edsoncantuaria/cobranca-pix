@@ -53,11 +53,11 @@ function fillRatio(page: Page) {
 test.describe('landing', () => {
     test('SEO: meta description, OG, canonical presentes', async ({ page }) => {
         await page.goto('/');
-        await expect(page).toHaveTitle(/Quita/);
+        await expect(page).toHaveTitle(/Nulva/);
         const desc = page.locator('meta[name="description"]');
         await expect(desc).toHaveAttribute('content', /Pix/i);
         const ogTitle = page.locator('meta[property="og:title"]');
-        await expect(ogTitle).toHaveAttribute('content', /Quita/);
+        await expect(ogTitle).toHaveAttribute('content', /Nulva/);
         const ogImg = page.locator('meta[property="og:image"]');
         await expect(ogImg).toHaveAttribute('content', /og\.png/);
         const canonical = page.locator('link[rel="canonical"]');

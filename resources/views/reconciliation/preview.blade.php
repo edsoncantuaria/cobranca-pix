@@ -30,10 +30,10 @@
         async confirmApply() {
             const n = this.total();
             if (n === 0) {
-                window.dispatchEvent(new CustomEvent('quita-confirm', { detail: { title: 'Nenhum lançamento selecionado', text: 'Marque ao menos um lançamento para aplicar.', confirmLabel: 'Entendi', cancelLabel: 'Fechar', resolve: () => {} } }));
+                window.dispatchEvent(new CustomEvent('nulva-confirm', { detail: { title: 'Nenhum lançamento selecionado', text: 'Marque ao menos um lançamento para aplicar.', confirmLabel: 'Entendi', cancelLabel: 'Fechar', resolve: () => {} } }));
                 return;
             }
-            const ok = await window.quitaConfirm({
+            const ok = await window.nulvaConfirm({
                 title: 'Aplicar lançamentos selecionados?',
                 text: n + (n === 1 ? ' cobrança será marcada como paga.' : ' cobranças serão marcadas como pagas.') + ' Isso não pode ser desfeito em lote.',
                 confirmLabel: 'Aplicar selecionadas',

@@ -107,7 +107,7 @@
             <p class="sr-only" role="status" aria-live="polite" x-text="done ? 'Código copiado para a área de transferência' : ''"></p>
         </div>
 
-        @if ($isPublic && config('quita.demo'))
+        @if ($isPublic && config('nulva.demo'))
             <form method="POST" action="{{ route('public.simular', $charge->public_token) }}" class="mt-3">
                 @csrf
                 <input type="hidden" name="txid" value="{{ $qrTxid }}">

@@ -2,13 +2,13 @@
 <html lang="pt-BR">
 <head>
     @include('partials.head')
-    <title>@yield('title') · Quita</title>
+    <title>@yield('title') · Nulva</title>
 </head>
 <body class="grid min-h-screen place-items-center px-4 py-10">
 <main class="w-full max-w-md">
-    <a href="{{ route('landing') }}" class="mb-8 flex items-center justify-center gap-2.5" aria-label="Quita, página inicial">
+    <a href="{{ route('landing') }}" class="mb-8 flex items-center justify-center gap-2.5" aria-label="Nulva, página inicial">
         <img src="/brand/mark-light.svg" alt="" class="size-9" width="36" height="36">
-        <span class="font-display text-xl font-bold tracking-tight">Quita</span>
+        <span class="font-display text-xl font-bold tracking-tight">Nulva</span>
     </a>
     <section class="ficha p-6 sm:p-8">
         @yield('content')

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     @include('partials.head')
-    <title>Quita · Cobrança Pix com QR e conferência para MEI e autônomo</title>
+    <title>Nulva · Cobrança Pix com QR e conferência para MEI e autônomo</title>
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="{{ url('/') }}">
 </head>
@@ -17,9 +17,9 @@
 <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-card focus:px-4 focus:py-2 focus:font-semibold">Pular para o conteúdo</a>
 
 <header class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-    <a href="{{ route('landing') }}" class="flex items-center gap-2.5" aria-label="Quita, página inicial">
+    <a href="{{ route('landing') }}" class="flex items-center gap-2.5" aria-label="Nulva, página inicial">
         <img src="/brand/mark-light.svg" alt="" class="size-9" width="36" height="36">
-        <span class="font-display text-xl font-bold tracking-tight">Quita</span>
+        <span class="font-display text-xl font-bold tracking-tight">Nulva</span>
     </a>
     <nav class="flex items-center gap-2" aria-label="Acesso">
         <a href="#como" class="hidden rounded-sm px-3 py-2 text-sm font-semibold hover:bg-muted sm:inline-flex">Como funciona</a>
@@ -97,7 +97,7 @@
                 </ul>
             </div>
             <div class="reveal ficha flex flex-col p-6" style="--delay: 100ms">
-                <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Com o Quita · conferência QT-0141</p>
+                <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Com o Nulva · conferência QT-0141</p>
                 <dl class="mt-5 grid gap-2.5 text-[15px]">
                     <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Esperado</dt><dd class="money">R$ 180,00</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-muted-foreground">Recebido</dt><dd class="money">R$ 180,00</dd></div>
@@ -166,7 +166,7 @@
             <div class="reveal">
                 <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Demonstração honesta</p>
                 <h2 id="num-t" class="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Veja funcionando. Sem fingir que é banco.</h2>
-                <p class="mt-4 max-w-lg text-muted-foreground">O Quita é uma demonstração local: a chave Pix é fictícia e o "pagamento" é simulado. O valor está no fluxo conferível — QR, conferência, extrato, recibo — não em prometer integração que não existe.</p>
+                <p class="mt-4 max-w-lg text-muted-foreground">O Nulva é uma demonstração local: a chave Pix é fictícia e o "pagamento" é simulado. O valor está no fluxo conferível — QR, conferência, extrato, recibo — não em prometer integração que não existe.</p>
                 <div class="mt-6 flex flex-wrap gap-3">
                     <a href="{{ route('register') }}" class="btn btn-primary h-11 px-5">Abrir a demo</a>
                     <a href="{{ route('login') }}" class="btn btn-outline h-11 px-5">Já tenho conta</a>
@@ -198,7 +198,7 @@
         <div class="grid gap-10 lg:grid-cols-2">
             <div class="reveal">
                 <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">Limites claros</p>
-                <h2 id="nao-t" class="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">O que o Quita não faz.</h2>
+                <h2 id="nao-t" class="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">O que o Nulva não faz.</h2>
                 <ul class="mt-6 grid gap-3 text-[15px] text-muted-foreground">
                     <li class="flex gap-3"><span class="font-mono" aria-hidden="true">—</span>Não recebe dinheiro de verdade nem fala com PSP/banco.</li>
                     <li class="flex gap-3"><span class="font-mono" aria-hidden="true">—</span>Não é Open Finance e não baixa extrato sozinho.</li>
@@ -227,7 +227,7 @@
             <h2 id="faq-t" class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Perguntas antes de testar.</h2>
             <div class="border-t border-border">
                 @foreach([
-                    ['q' => 'O Quita recebe o dinheiro por mim?', 'a' => 'Não. O Pix cairia direto na sua conta. O Quita gera a ficha com QR e copia-e-cola e confere o aviso de pagamento contra a cobrança. Nesta demo a chave é fictícia.'],
+                    ['q' => 'O Nulva recebe o dinheiro por mim?', 'a' => 'Não. O Pix cairia direto na sua conta. O Nulva gera a ficha com QR e copia-e-cola e confere o aviso de pagamento contra a cobrança. Nesta demo a chave é fictícia.'],
                     ['q' => 'De onde vem o aviso de que o cliente pagou?', 'a' => 'De um webhook assinado (HMAC-SHA256) que seu banco ou PSP envia, ou da importação de um extrato OFX/CSV. Na demonstração você também pode simular pelo botão.'],
                     ['q' => 'E se o cliente pagar um valor diferente?', 'a' => 'A cobrança não vira paga sozinha. O aviso fica na Conferência como "valor diferente" e você decide se aceita.'],
                     ['q' => 'Posso usar com dinheiro de verdade?', 'a' => 'Ainda não nesta versão de demonstração. A chave Pix da demo é fictícia e não há integração com PSP. Para uso real, fale sobre um piloto.'],
@@ -260,11 +260,11 @@
 </main>
 
 <footer class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-    <p>Copyright {{ date('Y') }} <a class="underline underline-offset-4 hover:text-foreground" href="https://edsondev.com.br" rel="noopener">Edson Cantuária</a>. Quita é demonstração open source (MIT).</p>
+    <p>Copyright {{ date('Y') }} <a class="underline underline-offset-4 hover:text-foreground" href="https://edsondev.com.br" rel="noopener">Edson Cantuária</a>. Nulva é demonstração open source (MIT).</p>
     <nav class="flex flex-wrap gap-4" aria-label="Rodapé">
         <a class="underline underline-offset-4 hover:text-foreground" href="{{ route('register') }}">Criar conta</a>
         <a class="underline underline-offset-4 hover:text-foreground" href="{{ route('login') }}">Entrar</a>
-        <a class="underline underline-offset-4 hover:text-foreground" href="https://github.com/edsoncantuaria/quita">Código no GitHub</a>
+        <a class="underline underline-offset-4 hover:text-foreground" href="https://github.com/edsoncantuaria/cobranca-pix">Código no GitHub</a>
     </nav>
 </footer>
 

@@ -13,12 +13,12 @@ class DemoPaymentController extends Controller
 {
     /**
      * POST /demo/pago: simula o aviso de pagamento de uma cobrança, parcela ou parcial pelo txid.
-     * Só existe com QUITA_DEMO=true e QUITA_DEMO_TOKEN definido (cabeçalho X-Demo-Token).
+     * Só existe com NULVA_DEMO=true e NULVA_DEMO_TOKEN definido (cabeçalho X-Demo-Token).
      */
     public function __invoke(Request $request, Reconciler $reconciler): JsonResponse
     {
-        $token = (string) config('quita.demo_token');
-        if (! config('quita.demo') || $token === '') {
+        $token = (string) config('nulva.demo_token');
+        if (! config('nulva.demo') || $token === '') {
             abort(404);
         }
         if (! hash_equals($token, (string) $request->header('X-Demo-Token'))) {

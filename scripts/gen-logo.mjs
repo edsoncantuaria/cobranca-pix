@@ -19,7 +19,7 @@ ${check(stroke)}
 const wordmark = (bg, stroke, text) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" fill="none">
   <rect width="64" height="64" rx="16" fill="${bg}"/>
 ${check(stroke)}
-  <text x="80" y="44" fill="${text}" font-family="'Space Grotesk', system-ui, sans-serif" font-size="36" font-weight="700" letter-spacing="-1">Quita</text>
+  <text x="80" y="44" fill="${text}" font-family="'Space Grotesk', system-ui, sans-serif" font-size="36" font-weight="700" letter-spacing="-1">Nulva</text>
 </svg>
 `;
 
@@ -39,8 +39,8 @@ for (const [name, content] of Object.entries(files)) {
 fs.writeFileSync(path.join(root, 'public', 'favicon.svg'), files['mark-light.svg']);
 
 const manifest = {
-  name: 'Quita',
-  short_name: 'Quita',
+  name: 'Nulva',
+  short_name: 'Nulva',
   description: 'Cobrança Pix com QR e conferência, para MEI e autônomo. Demonstração.',
   lang: 'pt-BR',
   start_url: '/cobrancas',
@@ -96,7 +96,7 @@ p{margin:0;font-size:26px;line-height:1.4;color:#5A6472;max-width:560px}
 .linha{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #E7E5DC;font-size:16px;font-weight:600}
 .ok{width:30px;height:30px;flex:0 0 auto}
 </style></head><body>
-<div><div class="brand"><div style="width:56px;height:56px">${files['mark-light.svg']}</div>Quita</div>
+<div><div class="brand"><div style="width:56px;height:56px">${files['mark-light.svg']}</div>Nulva</div>
 <h1>Cobrou.<br><span>Caiu na conta.</span></h1><p>Cobrança Pix com QR e conferência para MEI e autônomo. Demonstração, nenhum dinheiro real.</p></div>
 <div class="card"><p class="eyebrow">Este mês</p><div class="valor">R$ 3.980,00</div>
 <div class="track"><div class="fill"></div></div>

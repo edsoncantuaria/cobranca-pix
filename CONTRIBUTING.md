@@ -1,4 +1,4 @@
-# Contribuindo com o Quita
+# Contribuindo com o Nulva
 
 Obrigado por ajudar. Este guia é para você ir do `git clone` ao pull request sem precisar perguntar nada antes.
 
@@ -15,7 +15,7 @@ Requisitos: PHP 8.3+, Composer, Node 22+.
 
 ```bash
 git clone <este-repo>
-cd quita
+cd cobranca-pix
 composer install
 npm ci
 cp .env.example .env
@@ -26,7 +26,7 @@ npm run build
 php artisan serve
 ```
 
-Conta de demo (seed): `demo@quita.example` / `quita-demo-2026` (apenas local).
+Conta de demo (seed): `demo@nulva.example` / `nulva-demo-2026` (apenas local).
 
 ## Verificando seu ambiente
 

@@ -17,7 +17,7 @@ fi
 
 php artisan migrate --force --no-interaction
 
-if [ "${QUITA_SEED_DEMO:-false}" = "true" ]; then
+if [ "${NULVA_SEED_DEMO:-false}" = "true" ]; then
     php artisan db:seed --class=DatabaseSeeder --force --no-interaction
 fi
 

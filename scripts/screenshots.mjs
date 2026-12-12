@@ -42,7 +42,7 @@ async function run() {
     if (existsSync(db)) rmSync(db);
     server = spawn('bash', ['-lc', `rm -f database/screenshots.sqlite && touch database/screenshots.sqlite && php artisan migrate:fresh --seed --force && php artisan serve --host=127.0.0.1 --port=${port}`], {
       cwd: root,
-      env: { ...process.env, DB_CONNECTION: 'sqlite', DB_DATABASE: 'database/screenshots.sqlite', QUITA_DEMO_TOKEN: 'shot-token', APP_ENV: 'local', APP_URL: base, MAIL_MAILER: 'log', SESSION_DRIVER: 'file', CACHE_STORE: 'file', QUEUE_CONNECTION: 'sync' },
+      env: { ...process.env, DB_CONNECTION: 'sqlite', DB_DATABASE: 'database/screenshots.sqlite', NULVA_DEMO_TOKEN: 'shot-token', APP_ENV: 'local', APP_URL: base, MAIL_MAILER: 'log', SESSION_DRIVER: 'file', CACHE_STORE: 'file', QUEUE_CONNECTION: 'sync' },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     server.stdout.on('data', d => process.stdout.write(String(d)));
@@ -76,8 +76,8 @@ async function run() {
 
   // login
   await page.goto(base + '/entrar', { waitUntil: 'networkidle' });
-  await page.getByLabel('E-mail').fill('demo@quita.example');
-  await page.getByLabel('Senha').fill('quita-demo-2026');
+  await page.getByLabel('E-mail').fill('demo@nulva.example');
+  await page.getByLabel('Senha').fill('nulva-demo-2026');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL('**/cobrancas**');
   await page.waitForLoadState('networkidle');
@@ -184,8 +184,8 @@ async function run() {
   await frame(400); await frame(900); await frame(900); // hero animando
 
   await p.goto(base + '/entrar', { waitUntil: 'networkidle' });
-  await p.getByLabel('E-mail').fill('demo@quita.example');
-  await p.getByLabel('Senha').fill('quita-demo-2026');
+  await p.getByLabel('E-mail').fill('demo@nulva.example');
+  await p.getByLabel('Senha').fill('nulva-demo-2026');
   await p.getByRole('button', { name: 'Entrar' }).click();
   await p.waitForURL('**/cobrancas**');
   await p.goto(base + '/cobrancas/nova', { waitUntil: 'networkidle' });

@@ -253,7 +253,7 @@ class Reconciler
         ?string $payerName,
     ): ChargePayment {
         $txid = ChargePayment::query()->where('txid', $sourceTxid)->exists()
-            ? 'QUITA'.strtoupper(Str::random(20))
+            ? 'NULVA'.strtoupper(Str::random(20))
             : $sourceTxid;
 
         return ChargePayment::create([

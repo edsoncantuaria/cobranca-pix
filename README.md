@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="public/brand/mark-light.svg" alt="Quita mark: a payment slip with an amber band and a green check" width="160">
+<img src="public/brand/mark-light.svg" alt="Nulva mark: a payment slip with an amber band and a green check" width="160">
 
-# Quita
+# Nulva
 
 **Pix billing with QR code and reconciliation for Brazilian freelancers (MEI).**<br>
 Create the charge, show the QR, confirm the amount that arrived matches what you asked for. Local demo: no real money moves.
@@ -13,17 +13,17 @@ Create the charge, show the QR, confirm the amount that arrived matches what you
 
 **Language:** English · [Português](README.pt-BR.md)
 
-[![CI](https://github.com/edsoncantuaria/quita/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/quita/actions/workflows/ci.yml)
+[![CI](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0A1628.svg)](LICENSE)
 
 </div>
 
 > [!IMPORTANT]
-> **Demo only. No real money.** The QR uses a fictional Pix key (`quita-demo-fixture-0000`) unless you set your own under Settings. No bank, PSP, or account is contacted. "Payments" only happen through a demo button or a signed webhook you send yourself.
+> **Demo only. No real money.** The QR uses a fictional Pix key (`nulva-demo-fixture-0000`) unless you set your own under Settings. No bank, PSP, or account is contacted. "Payments" only happen through a demo button or a signed webhook you send yourself.
 
 ## What it is
 
-Quita is a Laravel app for one-off Pix charges, paid in full, per installment (2 to 12) or in part. It generates a charge slip with a static EMV BR Code (CRC16-checked) and a public link for the payer. Each installment and each partial payment gets its own QR and `txid`, a per-installment or per-payment receipt (HTML + PDF), and a visible paid/remaining balance. Incoming payment notices (HMAC-signed webhook or OFX/CSV statement import) are reconciled against the expected amount: matched, amount mismatch (held for your decision), or unknown.
+Nulva is a Laravel app for one-off Pix charges, paid in full, per installment (2 to 12) or in part. It generates a charge slip with a static EMV BR Code (CRC16-checked) and a public link for the payer. Each installment and each partial payment gets its own QR and `txid`, a per-installment or per-payment receipt (HTML + PDF), and a visible paid/remaining balance. Incoming payment notices (HMAC-signed webhook or OFX/CSV statement import) are reconciled against the expected amount: matched, amount mismatch (held for your decision), or unknown.
 
 What it is not: not a PSP/bank integration, not Open Finance, not a POS, not recurring billing, not an invoicing/tax tool. Full details in [README.pt-BR.md](README.pt-BR.md).
 
@@ -46,7 +46,7 @@ Expected output (server last line):
 INFO  Server running on [http://127.0.0.1:8000].  Press Ctrl+C to stop the server
 ```
 
-Open `http://127.0.0.1:8000`. Demo account created by the seed (seed/README only, never shown in the UI): `demo@quita.example` / `quita-demo-2026`.
+Open `http://127.0.0.1:8000`. Demo account created by the seed (seed/README only, never shown in the UI): `demo@nulva.example` / `nulva-demo-2026`.
 
 ## What it validates
 

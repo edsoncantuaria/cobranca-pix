@@ -26,8 +26,8 @@ class AuthTest extends TestCase
     {
         $this->seed();
         $html = $this->get('/entrar')->getContent();
-        $this->assertStringNotContainsString('demo@quita.example', $html);
-        $this->assertStringNotContainsString('quita-demo-2026', $html);
+        $this->assertStringNotContainsString('demo@nulva.example', $html);
+        $this->assertStringNotContainsString('nulva-demo-2026', $html);
     }
 
     public function test_register_creates_account_with_webhook_credentials_and_logs_in(): void
@@ -80,7 +80,7 @@ class AuthTest extends TestCase
         Notification::assertSentTo($user, ResetPasswordPt::class, function (ResetPassword $n) use ($user, &$token) {
             $token = $n->token;
             $mail = $n->toMail($user);
-            $this->assertSame('Redefinir sua senha · Quita', $mail->subject);
+            $this->assertSame('Redefinir sua senha · Nulva', $mail->subject);
 
             return true;
         });

@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:title" content="@yield('og_title', 'Quita · Cobrança Pix com QR e conferência')">
+<meta property="og:title" content="@yield('og_title', 'Nulva · Cobrança Pix com QR e conferência')">
 <meta property="og:description" content="Gere a cobrança Pix, mostre o QR e confira o pagamento. Para MEI e autônomo. Demonstração: nenhum dinheiro real.">
 <meta property="og:image" content="{{ url('/brand/og.png') }}">
 <meta name="description" content="@yield('meta_description', 'Gere a cobrança Pix, mostre o QR e confira o pagamento. Para MEI e autônomo. Demonstração: nenhum dinheiro real.')">

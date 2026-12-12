@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     @include('partials.head')
-    <title>@yield('title') · Quita</title>
+    <title>@yield('title') · Nulva</title>
 </head>
 <body class="min-h-screen lg:pl-64">
 @php
@@ -18,7 +18,7 @@
 <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card px-4 py-6 lg:flex" aria-label="Menu principal">
     <a href="{{ route('charges.index') }}" class="flex items-center gap-3 px-2">
         <img src="/brand/mark-light.svg" alt="" class="size-9" width="36" height="36">
-        <span class="leading-tight"><span class="block font-display text-xl font-bold tracking-tight">Quita</span><span class="block text-xs text-muted-foreground">{{ auth()->user()->merchant_name }}</span></span>
+        <span class="leading-tight"><span class="block font-display text-xl font-bold tracking-tight">Nulva</span><span class="block text-xs text-muted-foreground">{{ auth()->user()->merchant_name }}</span></span>
     </a>
     <nav class="mt-8 flex flex-col gap-1">
         @foreach ($nav as [$route, $label, $icon, $pattern])
@@ -37,7 +37,7 @@
 </aside>
 
 <header class="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
-    <a href="{{ route('charges.index') }}" class="flex items-center gap-2"><img src="/brand/mark-light.svg" alt="" class="size-8" width="32" height="32"><span class="font-display text-lg font-bold tracking-tight">Quita</span></a>
+    <a href="{{ route('charges.index') }}" class="flex items-center gap-2"><img src="/brand/mark-light.svg" alt="" class="size-8" width="32" height="32"><span class="font-display text-lg font-bold tracking-tight">Nulva</span></a>
     <span class="rounded-pill bg-success-soft px-2.5 py-0.5 font-mono text-[11px] font-bold text-success">DEMO</span>
 </header>
 

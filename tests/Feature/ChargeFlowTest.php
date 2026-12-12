@@ -96,7 +96,7 @@ class ChargeFlowTest extends TestCase
 
     public function test_simulation_is_off_when_demo_is_disabled(): void
     {
-        config(['quita.demo' => false]);
+        config(['nulva.demo' => false]);
         $user = User::factory()->create();
         $c = $this->make($user);
         $this->actingAs($user)->post("/cobrancas/{$c->id}/simular")->assertNotFound();

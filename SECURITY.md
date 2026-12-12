@@ -2,7 +2,7 @@
 
 ## Versões suportadas
 
-O Quita é uma demonstração open source. Correções de segurança são avaliadas na branch `main`.
+O Nulva é uma demonstração open source. Correções de segurança são avaliadas na branch `main`.
 
 ## Reportando uma vulnerabilidade
 
@@ -21,5 +21,5 @@ Você receberá uma confirmação em até 7 dias úteis. Se a falha for confirma
 
 - Este projeto é uma **demonstração**: não processa dinheiro real, não integra com PSP/banco e usa chave Pix fictícia.
 - Segredos (`.env`, `APP_KEY`, tokens de webhook/demo) não devem ser commitados.
-- Em produção real, configure `APP_KEY`, `TRUSTED_PROXIES`, HTTPS e um token forte em `QUITA_DEMO_TOKEN` (ou desative a demo).
+- Em produção real, configure `APP_KEY`, `TRUSTED_PROXIES`, HTTPS e um token forte em `NULVA_DEMO_TOKEN` (ou desative a demo).
 - Relatos sobre dependências upstream devem ser encaminhados também aos mantenedores originais.

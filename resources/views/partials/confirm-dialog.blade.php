@@ -1,6 +1,6 @@
 {{-- Confirmação do sistema: único ponto de confirmação do produto (nunca o diálogo nativo do navegador).
      Em formulário: data-confirm="Título" data-confirm-text="..." data-confirm-label="Apagar" data-confirm-tone="danger".
-     Em JS: await window.quitaConfirm({ title, text, confirmLabel, tone }). --}}
+     Em JS: await window.nulvaConfirm({ title, text, confirmLabel, tone }). --}}
 <div
     x-data="{
         open: false, title: '', text: '', confirmLabel: 'Confirmar', cancelLabel: 'Cancelar', tone: 'primary', resolver: null,
@@ -16,7 +16,7 @@
         },
         answer(v) { this.open = false; if (this.resolver) { this.resolver(v); this.resolver = null; } },
     }"
-    @quita-confirm.window="show($event.detail)"
+    @nulva-confirm.window="show($event.detail)"
     @keydown.escape.window="open && answer(false)"
     x-show="open" x-cloak x-transition.opacity
     class="fixed inset-0 z-[60] flex items-end justify-center bg-foreground/50 p-4 sm:items-center"
