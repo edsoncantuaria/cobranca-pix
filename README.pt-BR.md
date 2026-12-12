@@ -13,7 +13,7 @@ Gere a ficha, mostre o QR, confira se o valor que chegou é o valor que você pe
 
 **Idioma:** [English](README.md) · Português
 
-[![CI](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml)
+[![CI](https://github.com/edsoncantuaria/nulva/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/nulva/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-0E7A5F.svg)](LICENSE)
 [![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20.svg)](https://laravel.com)
 
@@ -118,8 +118,8 @@ Validações de entrada e de regra de negócio (servidor como autoridade; mensag
 | Autorização/IDOR: cobrança, evento e importação sempre no escopo do dono | controllers + consultas por `user_id` | `tests/Feature/ChargeFlowTest.php` (`test_user_cannot_see_or_change_someone_elses_charge`), `tests/Feature/StatementImportTest.php` (`test_idor_user_cannot_apply_to_other_users_charge`), `tests/Feature/WebhookTest.php` (`test_events_of_one_user_never_touch_another_users_charge`) |
 | Conta: e-mail único, senha forte (mín. 8, letras e números), confirmação, senha atual para trocar/apagar | `app/Http/Controllers/AuthController.php`, `SettingsController.php` | `tests/Feature/AuthTest.php`, `tests/Feature/AccountAndExportTest.php` |
 | Parcelamento: 2 a 12 parcelas, centavos na última, vencimentos mensais, `txid` por parcela | `app/Services/ChargeService.php` | `tests/Feature/InstallmentAndPartialPaymentTest.php` (`test_create_installment_charge_splits_cents_with_remainder_on_last_and_monthly_due_dates`, `test_create_installment_rejects_invalid_count_or_too_small_amount`) |
-| Baixa por parcela idempotente; cobrança só quita com todas as parcelas pagas | `app/Services/Reconciler.php` | `tests/Feature/InstallmentAndPartialPaymentTest.php` (`test_pay_installment_by_txid_is_idempotent_and_only_quits_charge_when_all_paid`) |
-| Pagamento parcial acumula e quita pela soma; recibo da parcela é 404 até quitar | `app/Services/ChargeService.php`, `Reconciler.php`, `PublicChargeController.php` | `tests/Feature/InstallmentAndPartialPaymentTest.php` (`test_partial_payments_accumulate_and_quit_when_sum_reaches_total`, `test_installment_divergent_payment_goes_to_reconciliation_and_accept_partial_does_not_quit`) |
+| Baixa por parcela idempotente; cobrança só fecha com todas as parcelas pagas | `app/Services/Reconciler.php` | `tests/Feature/InstallmentAndPartialPaymentTest.php` (`test_pay_installment_by_txid_is_idempotent_and_only_quits_charge_when_all_paid`) |
+| Pagamento parcial acumula e fecha pela soma; recibo da parcela é 404 até a baixa completa | `app/Services/ChargeService.php`, `Reconciler.php`, `PublicChargeController.php` | `tests/Feature/InstallmentAndPartialPaymentTest.php` (`test_partial_payments_accumulate_and_quit_when_sum_reaches_total`, `test_installment_divergent_payment_goes_to_reconciliation_and_accept_partial_does_not_quit`) |
 | Duplicar preserva o parcelamento | `app/Http/Controllers/ChargeController.php` | `tests/Feature/InstallmentAndPartialPaymentTest.php` (`test_duplicate_preserves_installments_count_with_new_due_dates`) |
 | Chave Pix do lojista: CPF/CNPJ (dígitos verificadores), e-mail, telefone e aleatória | `app/Support/PixKey.php` | `tests/Unit/PixKeyTest.php`, `tests/Feature/InstallmentAndPartialPaymentTest.php` (`test_merchant_pix_key_is_validated_and_used_in_new_charges`) |
 | BR Code Pix: CRC16 confere e payload adulterado falha | `app/Support/PixBrCode.php` | `tests/Unit/PixBrCodeTest.php` |

@@ -13,7 +13,7 @@ Create the charge, show the QR, confirm the amount that arrived matches what you
 
 **Language:** English · [Português](README.pt-BR.md)
 
-[![CI](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/cobranca-pix/actions/workflows/ci.yml)
+[![CI](https://github.com/edsoncantuaria/nulva/actions/workflows/ci.yml/badge.svg)](https://github.com/edsoncantuaria/nulva/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0E7A5F.svg)](LICENSE)
 
 </div>
