@@ -58,22 +58,18 @@ async function run() {
   }
 
   const browser = await chromium.launch({ headless: true, args: ['--disable-dev-shm-usage','--no-sandbox'] });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'pt-BR', deviceScaleFactor: 1 });
+  // Capturas e GIF saem no estado final: com movimento reduzido o app não faz animação de entrada.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'pt-BR', deviceScaleFactor: 1, reducedMotion: 'reduce' });
   const page = await context.newPage();
 
   // landing (hero) desktop
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1200); // deixa assinatura animar
   await snap(page, 'hero');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(base + '/', { waitUntil: 'networkidle' });
   await snap(page, 'landing', { fullPage: true });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   // og 1280x640
   await page.setViewportSize({ width: 1280, height: 640 });
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1200);
   await snap(page, 'og');
   await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -169,7 +165,6 @@ async function run() {
   // mobile
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + '/', { waitUntil: 'networkidle' });
-  await page.waitForTimeout(1200);
   await snap(page, 'landing-mobile');
   await page.goto(base + '/cobrancas', { waitUntil: 'networkidle' });
   await page.waitForTimeout(300);
@@ -178,13 +173,13 @@ async function run() {
   // GIF frames (fluxo real: landing -> nova -> ficha -> pago)
   const framesDir = path.join(assetsDir, 'frames');
   mkdirSync(framesDir, { recursive: true });
-  const desktop = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'pt-BR', deviceScaleFactor: 1 });
+  const desktop = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'pt-BR', deviceScaleFactor: 1, reducedMotion: 'reduce' });
   const p = await desktop.newPage();
   let i = 0;
   const frame = async (ms = 900) => { await p.waitForTimeout(ms); await p.screenshot({ path: path.join(framesDir, `f${String(i++).padStart(2,'0')}.png`) }); };
 
   await p.goto(base + '/', { waitUntil: 'networkidle' });
-  await frame(400); await frame(900); await frame(900); // hero animando
+  await frame(400); await frame(900); await frame(900); // segura a landing no GIF
 
   await p.goto(base + '/entrar', { waitUntil: 'networkidle' });
   await p.getByLabel('E-mail').fill('demo@nulva.example');

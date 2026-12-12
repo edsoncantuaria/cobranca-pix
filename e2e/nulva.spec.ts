@@ -166,6 +166,7 @@ test('webhook assinado e endpoint demo via HTTP', async ({ page, request }) => {
 
 test('acessibilidade (axe) e capturas das telas, desktop', async ({ page }) => {
     guardNativeDialogs(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // captura o estado final, sem animação de entrada
     await page.setViewportSize({ width: 1440, height: 900 });
     const pages: [string, string][] = [['/', 'landing'], ['/entrar', 'login'], ['/criar-conta', 'registro'], ['/recuperar-acesso', 'recuperar'], ['/redefinir-senha/token-de-exemplo?email=a@b.com', 'redefinir'], ['/pagina-que-nao-existe', 'erro-404']];
     for (const [url, name] of pages) {
@@ -202,7 +203,7 @@ test('acessibilidade (axe) e capturas das telas, desktop', async ({ page }) => {
 });
 
 test('mobile: telas principais sem estouro horizontal e com axe', async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', isMobile: true });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', isMobile: true, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     guardNativeDialogs(page);
     await page.goto('/');
@@ -226,6 +227,7 @@ test('importar extrato OFX e CSV, aplicar com modal e ver cobrança paga', async
     guardNativeDialogs(page);
     const shots2 = 'docs/screenshots';
     fs.mkdirSync(shots2, { recursive: true });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
 
     await login(page);
