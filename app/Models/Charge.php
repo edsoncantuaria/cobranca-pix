@@ -113,7 +113,7 @@ class Charge extends Model
 
     public function code(): string
     {
-        return 'QT-'.str_pad((string) $this->seq, 4, '0', STR_PAD_LEFT);
+        return 'NV-'.str_pad((string) $this->seq, 4, '0', STR_PAD_LEFT);
     }
 
     public function amount(): string

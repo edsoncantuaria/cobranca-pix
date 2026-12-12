@@ -77,7 +77,7 @@ class ChargeFlowTest extends TestCase
         $this->assertSoftDeleted($open);
         $this->actingAs($user)->delete("/cobrancas/{$paid->id}")->assertSessionHasErrors('charge');
         $this->assertNotSoftDeleted($paid);
-        $this->assertSame('QT-0003', $this->make($user)->code(), 'código de cobrança apagada não é reaproveitado');
+        $this->assertSame('NV-0003', $this->make($user)->code(), 'código de cobrança apagada não é reaproveitado');
     }
 
     public function test_demo_simulation_pays_exact_or_creates_pending_difference(): void

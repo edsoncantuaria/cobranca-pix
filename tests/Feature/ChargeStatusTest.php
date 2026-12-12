@@ -24,7 +24,7 @@ class ChargeStatusTest extends TestCase
     {
         $c = $this->charge();
         $this->assertSame(Charge::OPEN, $c->status);
-        $this->assertSame('QT-0001', $c->code());
+        $this->assertSame('NV-0001', $c->code());
         $this->assertSame(25, strlen($c->txid));
         $this->assertStringContainsString($c->txid, $c->payload);
         $this->assertStringContainsString('540525.00', $c->payload);
@@ -34,9 +34,9 @@ class ChargeStatusTest extends TestCase
     {
         $a = $this->charge();
         $b = $this->charge();
-        $this->assertSame('QT-0001', $a->code());
-        $this->assertSame('QT-0001', $b->code());
-        $this->assertSame('QT-0002', app(ChargeService::class)->create($a->user, [
+        $this->assertSame('NV-0001', $a->code());
+        $this->assertSame('NV-0001', $b->code());
+        $this->assertSame('NV-0002', app(ChargeService::class)->create($a->user, [
             'amount_cents' => 100, 'description' => 'x', 'payer_name' => 'y', 'due_on' => now()->toDateString(),
         ])->code());
     }

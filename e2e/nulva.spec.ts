@@ -57,9 +57,9 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await page.getByRole('button', { name: 'Amanhã' }).click();
     await page.getByRole('button', { name: 'Gerar ficha' }).click();
 
-    await expect(page.getByRole('heading', { name: /Cobrança QT-0001/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Cobrança NV-0001/ })).toBeVisible();
     await expect(page.getByText('Aguardando pagamento').first()).toBeVisible();
-    await expect(page.getByRole('img', { name: /QR Code da cobrança QT-0001/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /QR Code da cobrança NV-0001/ })).toBeVisible();
     const payload = await page.locator('[id^="payload-"]').innerText();
     expect(payload).toMatch(/^000201.*6304[0-9A-F]{4}$/);
 
@@ -115,16 +115,16 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
 
     // Recibo em PDF e CSV
     await page.goto('/recebidos');
-    const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /PDF de QT-0001/ }).click()]);
-    expect(pdf.suggestedFilename()).toBe('recibo-QT-0001.pdf');
+    const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /PDF de NV-0001/ }).click()]);
+    expect(pdf.suggestedFilename()).toBe('recibo-NV-0001.pdf');
     const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Exportar CSV' }).click()]);
     expect(csv.suggestedFilename()).toMatch(/^nulva-recebidos-mes-\d{8}\.csv$/);
 
     // Duplicar
     await page.goto('/cobrancas');
-    await page.getByRole('link', { name: /Abrir ficha QT-0001/ }).click();
+    await page.getByRole('link', { name: /Abrir ficha NV-0001/ }).click();
     await page.getByRole('button', { name: 'Duplicar' }).click();
-    await expect(page.getByRole('heading', { name: /Cobrança QT-0003/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Cobrança NV-0003/ })).toBeVisible();
 
     // Configurações: conta, senha errada, apagar conta com modal
     await page.goto('/configuracoes');
@@ -181,7 +181,8 @@ test('acessibilidade (axe) e capturas das telas, desktop', async ({ page }) => {
         await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
     }
     await page.goto('/cobrancas?filtro=abertas');
-    await page.getByRole('link', { name: /Abrir ficha/ }).first().click();
+    // só cobrança sem pagamento tem "Apagar cobrança"
+    await page.getByRole('row').filter({ hasText: 'Aguardando' }).first().getByRole('link', { name: /Abrir ficha/ }).click();
     await axe(page, 'ficha-aberta');
     await page.screenshot({ path: `${shots}/ficha-aberta.png`, fullPage: true });
 
@@ -215,7 +216,7 @@ test('mobile: telas principais sem estouro horizontal e com axe', async ({ brows
         await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
     }
     await page.goto('/cobrancas?filtro=abertas');
-    await page.getByRole('link', { name: /QT-/ }).first().click();
+    await page.getByRole('link', { name: /NV-/ }).first().click();
     await axe(page, 'mobile-ficha');
     await page.screenshot({ path: `${shots}/mobile-ficha.png`, fullPage: true });
     await ctx.close();

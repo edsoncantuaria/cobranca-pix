@@ -44,7 +44,7 @@ class WebhookTest extends TestCase
 
     public function test_valid_signed_event_pays_the_charge(): void
     {
-        $this->send($this->body())->assertOk()->assertJson(['result' => 'casou', 'replay' => false, 'charge' => 'QT-0001']);
+        $this->send($this->body())->assertOk()->assertJson(['result' => 'casou', 'replay' => false, 'charge' => 'NV-0001']);
         $c = $this->charge->fresh();
         $this->assertSame(Charge::PAID, $c->status);
         $this->assertSame('webhook', $c->paid_via);

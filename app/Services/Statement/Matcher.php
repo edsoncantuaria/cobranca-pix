@@ -230,7 +230,7 @@ final class Matcher
 
         return [
             'id' => (int) $charge['id'],
-            'code' => 'QT-'.str_pad((string) $charge['seq'], 4, '0', STR_PAD_LEFT),
+            'code' => 'NV-'.str_pad((string) $charge['seq'], 4, '0', STR_PAD_LEFT),
             'payer_name' => (string) $charge['payer_name'],
             'amount_cents' => (int) $charge['amount_cents'],
             'due_on' => (string) $due,
